@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript 全景教程物理模拟器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>JavaScript 全景教程物理模拟器</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-prereq">📚 前置知识</button>
+            <button class="btn" id="btn-topics">📋 知识总览</button>
+            <button class="btn" id="btn-map">🗺️ 知识图谱</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+        </div>
+    </header>
+
+    <!-- 模块标签 - 12 个主题模块，data-mod 与 KNOWLEDGE_DATA 键一一对应 -->
+    <nav class="module-tabs">
+        <button class="tab active" data-mod="basics">🧱 语言基础</button>
+        <button class="tab" data-mod="functions">🔧 函数与作用域</button>
+        <button class="tab" data-mod="datastruct">📦 数组对象现代</button>
+        <button class="tab" data-mod="arraymethods">🔁 数组方法</button>
+        <button class="tab" data-mod="numbersdates">🔢 数字日期计时</button>
+        <button class="tab" data-mod="domevents">🌳 DOM 与事件</button>
+        <button class="tab" data-mod="engine">⚙️ 运行机制</button>
+        <button class="tab" data-mod="oop">🧬 面向对象</button>
+        <button class="tab" data-mod="async">⏳ 异步编程</button>
+        <button class="tab" data-mod="tooling">🏗️ 现代工程化</button>
+        <button class="tab" data-mod="projects">🚀 项目实战</button>
+        <button class="tab" data-mod="devtools">🛠️ 工具与部署</button>
+        <button class="tab" data-mod="fullstack">🌐 全栈实战</button>
+    </nav>
+
+    <main id="main-content"></main>
+
+    <!-- 说明面板（固定右侧） -->
+    <aside class="explanation-panel">
+        <div class="exp-header">
+            <span>📝 模拟说明</span>
+            <button class="btn-sm" id="clear-exp">清空</button>
+        </div>
+        <div class="exp-log" id="exp-log">
+            <div class="exp-item info">
+                <span class="exp-time">--:--:--</span>
+                <span class="exp-text">欢迎！选择知识点开始模拟。</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 日志终端 -->
+    <footer class="terminal">
+        <div class="term-header">
+            <span class="dots"><i class="red"></i><i class="yellow"></i><i class="green"></i></span>
+            <span>系统日志</span>
+            <button class="btn-sm" id="clear-term">清空</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+    </footer>
+
+    <!-- 弹窗容器 -->
+    <div id="modals">
+        <div class="modal" id="prereq-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📚 前置知识</h2><button class="close">×</button></div>
+                <div class="modal-body" id="prereq-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="topics-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📋 知识点总览</h2><button class="close">×</button></div>
+                <div class="modal-body" id="topics-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="map-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🗺️ 知识图谱</h2>
+                    <div style="display:flex;gap:6px">
+                        <button class="map-tab active" data-tab="story">📖 故事串讲</button>
+                        <button class="map-tab" data-tab="overview">📐 整体架构</button>
+                        <button class="map-tab" data-tab="journey">⏱️ 学习路线</button>
+                        <button class="map-tab" data-tab="layers">📚 分层对照</button>
+                        <button class="map-tab" data-tab="decision">🧭 选型决策</button>
+                        <button class="map-tab" data-tab="practice">💼 实战清单</button>
+                        <button class="close">×</button>
+                    </div>
+                </div>
+                <div class="modal-body" id="map-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>1. 选择模块</strong>：点击顶部标签切换 12 个主题模块</p>
+                    <p><strong>2. 选择知识点</strong>：点击知识点按钮选择内容</p>
+                    <p><strong>3. 启动模拟</strong>：点击「🚀 启动模拟」观察结构化动画与右侧说明</p>
+                    <p><strong>4. 对照代码</strong>：动画每一步会点亮下方参考代码的对应行，可一键复制</p>
+                    <p><strong>5. 调整速度</strong>：用滑块调整动画速度（1x~5x）</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="mini-sim-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2 id="mini-sim-title">小模拟器</h2><button class="close">×</button></div>
+                <div class="modal-body" id="mini-sim-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本加载顺序：数据 → 工具 → 公共助手 → 12 个模块 → 前置/图谱 → 12 个代码文件 → 主控 -->
+    <script src="data.js"></script>
+    <script src="utils.js"></script>
+    <script src="simulators-common.js"></script>
+    <script src="simulators-1-basics.js"></script>
+    <script src="simulators-2-functions.js"></script>
+    <script src="simulators-3-datastruct.js"></script>
+    <script src="simulators-4-arraymethods.js"></script>
+    <script src="simulators-5-numbersdates.js"></script>
+    <script src="simulators-6-domevents.js"></script>
+    <script src="simulators-7-engine.js"></script>
+    <script src="simulators-8-oop.js"></script>
+    <script src="simulators-9-async.js"></script>
+    <script src="simulators-10-tooling.js"></script>
+    <script src="simulators-11-projects.js"></script>
+    <script src="simulators-12-devtools.js"></script>
+    <script src="simulators-13-fullstack.js"></script>
+    <script src="minisim.js"></script>
+    <script src="knowledgemap.js"></script>
+    <script src="codes/code-1-basics.js"></script>
+    <script src="codes/code-2-functions.js"></script>
+    <script src="codes/code-3-datastruct.js"></script>
+    <script src="codes/code-4-arraymethods.js"></script>
+    <script src="codes/code-5-numbersdates.js"></script>
+    <script src="codes/code-6-domevents.js"></script>
+    <script src="codes/code-7-engine.js"></script>
+    <script src="codes/code-8-oop.js"></script>
+    <script src="codes/code-9-async.js"></script>
+    <script src="codes/code-10-tooling.js"></script>
+    <script src="codes/code-11-projects.js"></script>
+    <script src="codes/code-12-devtools.js"></script>
+    <script src="codes/code-13-fullstack.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
