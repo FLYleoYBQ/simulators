@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>架构设计实战工作台</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🛠️ 架构设计实战工作台</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-method">📐 四步法</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+            <button class="btn" id="btn-restart">↺ 重选案例</button>
+        </div>
+    </header>
+
+    <nav class="case-tabs" id="case-tabs"></nav>
+
+    <div class="stage-bar" id="stage-bar"></div>
+
+    <main id="main-content"></main>
+
+    <aside class="coach-panel">
+        <div class="coach-header">
+            <span>🧑‍🏫 架构师手记</span>
+            <button class="btn-sm" id="clear-coach">清空</button>
+        </div>
+        <div class="coach-log" id="coach-log">
+            <div class="coach-item info">
+                <span class="coach-text">欢迎来到实战工作台。选择一个案例，扮演架构师，从模糊需求一步步推导出完整软件架构。</span>
+            </div>
+        </div>
+        <div class="score-box">
+            <div class="score-row"><span>当前得分</span><span id="score-val">0</span></div>
+            <div class="score-row"><span>阶段进度</span><span id="progress-val">--</span></div>
+        </div>
+    </aside>
+
+    <div id="modals">
+        <div class="modal" id="method-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📐 系统设计四步法</h2><button class="close">×</button></div>
+                <div class="modal-body" id="method-body"></div>
+            </div>
+        </div>
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>这是什么</strong>：把课程第 10 章两个实战案例做成「你来当架构师」的闯关体验。</p>
+                    <p><strong>五个阶段</strong>：① 需求澄清 → ② API 设计 → ③ 功能架构图 → ④ 非功能精化 → ⑤ 全栈实现。</p>
+                    <p><strong>怎么玩</strong>：每个阶段做出决策（选问题/选方法/拖组件/加优化/搭全栈），系统即时给反馈与得分，全部达标即可进入下一阶段。</p>
+                    <p><strong>第五阶段</strong>：把你设计的架构亲手搭成可运行的全栈应用——选技术栈、逐层实现、端到端联调、上线部署。</p>
+                    <p><strong>没有唯一答案</strong>：系统设计讲究按需求做正确取舍，跟着「架构师手记」的反馈走即可。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="fullstack-forum.js"></script>
+    <script src="fullstack-ecommerce.js"></script>
+    <script src="engine.js"></script>
+    <script src="stages.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

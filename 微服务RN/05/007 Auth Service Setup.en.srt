@@ -1,0 +1,147 @@
+All right.
+
+Enough videos about the design or architecture of our application.
+
+Time to actually start writing some code.
+
+So in this video we're going to start working on our auth service.
+
+This auth service is going to be in charge of handling sign up, signing in and so on.
+
+In total our auth service is going to have four different routes assigned to it.
+
+So we'll have the ability to sign up with a Post request, sign in with the post, sign out with the
+
+post, and also get information about the currently signed in user.
+
+So let's go back over to our terminal.
+
+Right away we're going to start to generate some different files.
+
+We're going to do some npm installation, get some modules, all that kind of stuff for our auth service.
+
+So back at my terminal I'm still inside my blog project directory.
+
+I'm going to change out of that folder.
+
+So I'm now back inside of a workspace directory.
+
+And inside of here I'm going to generate a new overall folder for all of our different services.
+
+And I'm going to call this ticketing.
+
+So that is the name of our project ticketing.
+
+Then inside of ticketing I'll create a new directory of auth and change into it.
+
+And then inside of this auth directory I'll run npm init y.
+
+There's our package dot JSON file.
+
+Then inside of here we're going to first install a couple of different dependencies.
+
+I'm going to install TypeScript because remember we are going to use TypeScript on this project.
+
+I'm going to get TTS node dev which is a tool that we're going to use to actually execute our project
+
+in the development environment.
+
+I'm going to get express.
+
+I'll get at types slash express and we'll just do that installation for right now.
+
+We will come back very shortly and add in many other dependencies into this project, but that's good
+
+enough to get started with.
+
+So while that is running, I'm then going to open up my code editor inside of our overall project directory.
+
+So the ticketing folder.
+
+So it looks like that's all done, I'll change back out to ticketing and open up my code editor inside
+
+there.
+
+All right.
+
+So now I should see that auth project directory right there.
+
+There's our package.json file.
+
+Then back at my terminal I'm going to change into that auth directory one more time.
+
+And I'm going to generate a BTS config file inside of here with tsc dash dash init.
+
+Cool.
+
+So that's enough to get started with.
+
+I'm going to go back over to my editor and we'll start writing out some code.
+
+Inside my auth directory I'm going to make a new folder called src.
+
+So we're going to start placing all of our code inside this src directory I'm going to first begin by
+
+creating a app or excuse me Index.ts.
+
+To get started with file inside this index.ts file, I'll then throw in some basic syntax, some basic
+
+imports, all that kind of stuff to get an express application up and running.
+
+So I will do an import express from express.
+
+I'll then get my JSON from Body Parser.
+
+I'm going to create a new app.
+
+Then I will associate the JSON middleware with it.
+
+So app dot use JSON.
+
+I'm not going to worry about setting up any route handlers just yet.
+
+And so finally I'll do an app dot listen.
+
+And this time around we're going to do a listen on port 3000.
+
+Remember the port doesn't really make a difference once we start making use of Kubernetes, because
+
+we're going to start to create all these different services, a Kubernetes service that is.
+
+That's going to govern access to this auth thing that we're putting together.
+
+So for right now we'll just use a service of 3000 because again doesn't really make a big difference.
+
+And then I would will put in a callback with the console log of listening on port 3000.
+
+Let's now go over to our package.json file.
+
+We're going to set up a start script inside there.
+
+So inside of package.json I'm going to remove the test script.
+
+I'm going to replace it with start.
+
+And the command that we're going to run to start this thing up is RTS dash node dash dev.
+
+And we want to run source slash index dot ts like so.
+
+We are going to eventually run this thing inside of Kubernetes.
+
+But for right now let's change into this auth directory at our terminal.
+
+And just make sure that we could run npm start and have our application start up.
+
+So back at my terminal I'm inside my auth directory still.
+
+So I'll do an npm start.
+
+And there we go.
+
+Looks like we are all set.
+
+Okay so just a little bit of boilerplate to get started.
+
+Let's take a pause right here and discuss a couple of different things around this auth service in just
+
+a moment.

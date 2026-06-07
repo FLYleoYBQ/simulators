@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据结构与算法全景物理模拟器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>数据结构与算法全景物理模拟器</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-prereq">📚 前置知识</button>
+            <button class="btn" id="btn-topics">📋 知识总览</button>
+            <button class="btn" id="btn-map">🗺️ 知识图谱</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+        </div>
+    </header>
+
+    <!-- 模块标签 - 与 data.js 中 KNOWLEDGE_DATA 的键一一对应 -->
+    <nav class="module-tabs">
+        <button class="tab active" data-mod="basics">🧱 基础·内存·递归</button>
+        <button class="tab" data-mod="cpp">🧰 C/C++ 基础</button>
+        <button class="tab" data-mod="linear">📊 数组·字符串·矩阵</button>
+        <button class="tab" data-mod="linkedlist">🔗 链表</button>
+        <button class="tab" data-mod="treesheaps">🌳 栈·队列·树·堆</button>
+        <button class="tab" data-mod="sortgraph">🔀 排序·哈希·图</button>
+        <button class="tab" data-mod="strategy">🧠 算法分析与策略</button>
+        <button class="tab" data-mod="fullstack">🛒 算法实战·全栈电商</button>
+    </nav>
+
+    <main id="main-content"></main>
+
+    <!-- 说明面板（固定右侧） -->
+    <aside class="explanation-panel">
+        <div class="exp-header">
+            <span>📝 模拟说明</span>
+            <button class="btn-sm" id="clear-exp">清空</button>
+        </div>
+        <div class="exp-log" id="exp-log">
+            <div class="exp-item info">
+                <span class="exp-time">--:--:--</span>
+                <span class="exp-text">欢迎！选择知识点开始模拟。</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 日志终端 -->
+    <footer class="terminal">
+        <div class="term-header">
+            <span class="dots"><i class="red"></i><i class="yellow"></i><i class="green"></i></span>
+            <span>系统日志</span>
+            <button class="btn-sm" id="clear-term">清空</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+    </footer>
+
+    <!-- 弹窗容器 -->
+    <div id="modals">
+        <div class="modal" id="prereq-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📚 前置知识</h2><button class="close">×</button></div>
+                <div class="modal-body" id="prereq-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="topics-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📋 知识点总览</h2><button class="close">×</button></div>
+                <div class="modal-body" id="topics-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="map-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🗺️ 知识图谱</h2>
+                    <div style="display:flex;gap:6px">
+                        <button class="map-tab active" data-tab="story">📖 故事串讲</button>
+                        <button class="map-tab" data-tab="overview">📐 整体架构</button>
+                        <button class="map-tab" data-tab="journey">⏱️ 学习路线</button>
+                        <button class="map-tab" data-tab="layers">📚 复杂度对照</button>
+                        <button class="map-tab" data-tab="decision">🧭 选型决策</button>
+                        <button class="map-tab" data-tab="practice">💼 实战清单</button>
+                        <button class="close">×</button>
+                    </div>
+                </div>
+                <div class="modal-body" id="map-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>1. 选择模块</strong>：点击顶部标签切换六大模块</p>
+                    <p><strong>2. 选择知识点</strong>：点击知识点按钮选择内容</p>
+                    <p><strong>3. 启动模拟</strong>：点「🚀 启动模拟」观看算法动画，右侧累积说明同步讲解</p>
+                    <p><strong>4. 重置</strong>：点「🔄 重置」清理动画状态</p>
+                    <p><strong>5. 前置知识 / 知识总览 / 知识图谱</strong>：顶部按钮打开对应面板</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="mini-sim-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2 id="mini-sim-title">小模拟器</h2><button class="close">×</button></div>
+                <div class="modal-body" id="mini-sim-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="utils.js"></script>
+    <!-- 公共助手必须先于各分模块加载 -->
+    <script src="simulators-common.js"></script>
+    <!-- 7 个分模块模拟器文件，分批实现，便于维护 -->
+    <script src="simulators-1-basics.js"></script>
+    <script src="simulators-2-cpp.js"></script>
+    <script src="simulators-3-linear.js"></script>
+    <script src="simulators-4-linkedlist.js"></script>
+    <script src="simulators-5-treesheaps.js"></script>
+    <script src="simulators-6-sortgraph.js"></script>
+    <script src="simulators-7-strategy.js"></script>
+    <script src="simulators-8-fullstack.js"></script>
+    <script src="minisim.js"></script>
+    <script src="knowledgemap.js"></script>
+    <!-- 参考代码数据（按模块分文件，便于维护与并行编辑） -->
+    <script src="codes/code-1-basics.js"></script>
+    <script src="codes/code-2-cpp.js"></script>
+    <script src="codes/code-3-linear.js"></script>
+    <script src="codes/code-4-linkedlist.js"></script>
+    <script src="codes/code-5-treesheaps.js"></script>
+    <script src="codes/code-6-sortgraph.js"></script>
+    <script src="codes/code-7-strategy.js"></script>
+    <script src="codes/code-8-fullstack.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

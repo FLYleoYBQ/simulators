@@ -1,0 +1,865 @@
+All right, section three.
+
+Everything about TCP is wrong.
+
+Not as that.
+
+Yeah.
+
+Of course.
+
+It's, uh, the language used in this paper is almost used in purpose to ruffle some feathers and ruffle
+
+some feathers are dead.
+
+I absolutely love it.
+
+Let's continue.
+
+This section discusses five key properties of TCP, which cover almost all of its designs.
+
+That's actually very interesting things.
+
+We can learn a lot about TCP from this, uh, this section really steam orientation.
+
+The idea of having concept of stream instead of messages, actual discrete start and end right here.
+
+Messages.
+
+There is no concept of messages or requests in TCP, right?
+
+You create this at the application layer.
+
+You are responsible to do that when you use TCP.
+
+And that's what Http does like Http has this header called Content-length.
+
+And that header has been abused to oblivion.
+
+Uh with Http smuggling attack.
+
+Most Http smuggling attack happens because of this stream orientation, right where we don't know where
+
+the message starts and where the message ends, and as a result, where the request starts and where
+
+the request ends.
+
+What makes it worse?
+
+Http has actually Http.
+
+The fluid design of Http has multiple ways to indicate an end right of a of a request.
+
+Like there is the content length and there is the what is it called the the transfer encoding I believe,
+
+which is like, hey, I don't know, I'm gonna abort to send unlimited stuff.
+
+So just, just, uh, be ready if I send like backslash n, backslash r, that's the end of my transmission
+
+I think twice.
+
+Slash and backslash, backslash backslash are that that basically.
+
+Hey that that ends my transmission.
+
+So just because we have multiple ways the problem is like what if you have content length and you have
+
+transmission encoding, the proxy will process it differently.
+
+And the back end let's say Node.js will trans will process it completely differently.
+
+And as a result, uh, hackers can smuggle, uh, sensitive requests in the second message that will
+
+be processed by that will be skipped completely by the proxy and will be processed by the application
+
+on the back end.
+
+This way, an attacker can call an admin API on the back end that has been actually blocked in the proxy.
+
+So that's what Http smuggling.
+
+And it's mostly because of the TCP streaming or orientation problem.
+
+Right?
+
+Right.
+
+They could have mentioned that but they didn't.
+
+That's like having clear definition of where the message starts and at the transport layer immediately
+
+solves this problem.
+
+We don't have a solution for this problem, unfortunately.
+
+That's why every two days you see uh, you see advisory.
+
+Oh, this magnet detector in Node.js, it's detected on, uh, in generic connection orientation.
+
+Correct.
+
+The idea of having TCP needs to have a connection because, well, I don't know why it needs to have
+
+a connection.
+
+Now after reading this.
+
+Like I am questioning everything to be honest.
+
+Like like like why why do you need a connection?
+
+Right.
+
+Yeah.
+
+It's like I have some state and you can store all the state in the connection.
+
+That's handy, right?
+
+You have port that comes to the port, you connect to a port and this way you can have the same host
+
+can have many applications and and the application is the connection level.
+
+You're going to see this the very similar thing right with the homa with the concept of RPC.
+
+But.
+
+Homer doesn't have connections.
+
+They removed all that together.
+
+You know, because we have connections in TCP.
+
+No, we need to store them and we need to store that state.
+
+And boy, if you have many connections, then you're going to need a lot of memory.
+
+There is a lot of management going on there.
+
+Bandwidth sharing, fair scheduling.
+
+So I didn't really, uh, know about this in TCP, to be honest.
+
+This is a new thing to me.
+
+Fair scheduling or fair queuing or whatever is called.
+
+I think TCP works at the segment level.
+
+So if you have a segment, if you have like ten connections coming, like all coming to your host,
+
+right?
+
+The segments will be processed in order in a fair manner like so.
+
+You have one segment, this segment, this segment, the segment, and it will just round robin through
+
+them one by one getting all these segments right.
+
+So if your segment happened to have one byte and the second segment is fully loaded with content, then
+
+you will be starved.
+
+Short messages will be starved in this example.
+
+Right.
+
+So short messages living in short segments will starve.
+
+That's how I understood it at least.
+
+Right?
+
+Because you'll have to wait because you're processing a larger messages segments while you have ten
+
+short segments, right.
+
+That needs to that can be processed quickly, but instead you decided to wait and, uh, serve larger
+
+segments, right?
+
+Because of just the order.
+
+It's just fair.
+
+Right?
+
+We'll we'll go through this in details.
+
+We'll talk about sender driven congestion control.
+
+We talked about this, right?
+
+The sender dictates the congestion and where we're going to send data and data.
+
+And data sense and sense and sensor up.
+
+I'm.
+
+I'm detecting congestion.
+
+My packets are not being acknowledged.
+
+My segments are not being acknowledged.
+
+Drop drop drop drop drop.
+
+Right.
+
+So the sender.
+
+That's effectively the bad thing about TCP in order packet delivery.
+
+So in order packet delivery.
+
+So the IP packets which carries the TCP segments which have the information about the sequence will
+
+have to be arrive in order.
+
+So even if your IP packets arrive out of order which will they will.
+
+Right.
+
+The end of the day, because it's the internet, I mean the data center, you can control that in a
+
+sense.
+
+Not not much in the internet.
+
+Then the application, the transport layer will start blocking says, oh, this is segment number three.
+
+Where is two and one.
+
+I'm going to wait for them.
+
+So the fact that you waited and you did not process segment three despite segment three being complete
+
+and a good message to be processed is a wasted latency, right?
+
+So the under an order packet delivery is kind of problematic.
+
+But we solve this problem.
+
+We know about this.
+
+We have this problem today with Http right a browser want to send ten requests right.
+
+How does it send ten requests to the same host in quick?
+
+We use UDP streams, which is the very similar concept.
+
+It's just UDP to avoid TCP head of line blocking.
+
+But in this case, yes, in this request they are they are completely independent streams.
+
+So the application when we arrive at the other end we're going to see oh this is, it's yeah we receive
+
+this segment.
+
+Segment number three arrived before segment number one.
+
+Sure.
+
+Yeah.
+
+They are out of order but they are completely its own stream.
+
+So I don't care.
+
+Take it and and start processing it.
+
+Do not wait for segment two and one to arrive.
+
+Or request 1 or 2 to arrive to process request number three.
+
+That's ridiculous.
+
+Right.
+
+So that's that's basically, uh, the idea of head of line blocking.
+
+Again, it still exists if you're using a TCP connection.
+
+That's why Http two, uh, still have the idea of head of line blocking at the TCP layer.
+
+So that's one limitation of TCP right there.
+
+Right.
+
+That's why quick solves that completely because quick has independent streams right.
+
+That's another reason why probably this paper never mentioned quick because same problem extremes.
+
+We don't care about streams.
+
+They don't want streams, they want messages.
+
+Right.
+
+So the idea of having stream, I wish that quick.
+
+They just thought of a concept to switch to messages and all of this will be gone.
+
+That's it.
+
+This this won't exist, right?
+
+If we just implemented in a quick.
+
+The idea of messages I don't think is going to be easy, but that that will solve the problem, right?
+
+Technically, because that's what they want.
+
+They want messages.
+
+But if you think about it like they also want other things, the congestion control we have congestion
+
+control and quick we have each stream is has its own congestion control limit.
+
+It's completely independent.
+
+Right.
+
+So but it's still limited by the sender.
+
+Right.
+
+So that's something they don't like I wish they really you know what they didn't mention anything about
+
+quick.
+
+And I'm mad.
+
+They really should talk about that because like why didn't you pick quick I know the answer.
+
+The answer is like it's stream, so it won't solve anything.
+
+Why not UDP just build on top of UDP?
+
+Probably they want to reinvent the wheel.
+
+They don't want to want that concept of ports which has it.
+
+UDP has it.
+
+They don't need this concept.
+
+Again I'm making a lot of things up implying and I'm not afraid of implying things because like hey,
+
+there's it's not written here and not nothing written here.
+
+And not in the other paper.
+
+So by the way, there is another paper right here.
+
+Uh, I'm going to share it with you, which is the actual home implementation.
+
+Back in 2018, I read that nothing.
+
+No mention of Quic, nothing.
+
+Let's read.
+
+Let's read.
+
+Stream orientation.
+
+The data model for TCP is stream of bytes.
+
+However, this is not the right model for most data center applications.
+
+Data center applications typically exchange discrete messages to implement remote procedure calls.
+
+Very critical.
+
+We talked about this right when you when you are in a data center or you have like a microservice talking
+
+to another Microsoft, it doesn't have to be Microsoft, just the normal data center thing, right?
+
+Whatever things they talk about these, you know, Kubernetes or whatever, you know, other, you know,
+
+host to host or whatever applications have in their data center.
+
+These communication happen as a request response.
+
+Give me a request.
+
+Give me a response.
+
+Yep.
+
+And the discreet message is the remote procedure call where, hey, I'm going to make a request.
+
+You give me a response.
+
+This means when an application reads from a stream.
+
+This is very important.
+
+That's why I highlighted it.
+
+There is no guarantee that it will receive a complete message.
+
+True.
+
+It's a stream you read.
+
+Whatever the Colonel will give you.
+
+Will give you.
+
+You don't know.
+
+That's why the application, the library, the Http library, for example.
+
+Node.js needs to continue reading.
+
+Reading until it's it's it gets a sense of what what is reading.
+
+I said, oh, it's a request.
+
+It's actually a request.
+
+So there is no guarantee you will receive a complete message or a complete request.
+
+Think of a message as a request here.
+
+Right.
+
+It could.
+
+It could receive less than a message, a full message or parts of several messages.
+
+Right?
+
+Because it might be the messages are so short you might receive, I don't know, three requests in a
+
+single read.
+
+Highly unlikely Http requests are so large, right?
+
+Large is like several bytes.
+
+It's going to be a lot of bytes.
+
+So I don't know, maybe.
+
+Yeah.
+
+If you make your request so short like get slash the minimum, no headers whatever the applicable headers
+
+you can do it.
+
+Yeah.
+
+Or use another protocol.
+
+The TCP based application must mark message boundaries when they serialize the messages.
+
+You have to encode your links somehow in the data so you're wasting precious data.
+
+From your side as an application to mark messages length, and you're responsible for managing the length
+
+and stuff like that.
+
+This is another important thing if multiple threads.
+
+Both read from a stream, it is possible that parts of a single message might be received by different
+
+thread.
+
+That's true, right?
+
+If the message is long.
+
+If a request is long and you have multiple threads reading from the same stream or socket or a connection,
+
+right?
+
+Think of a connection as a stream here.
+
+So not to be confused, right?
+
+Again, this overloaded of terms is is is really killing me.
+
+You know, I just I try to parse this paper, but you know, professors love to use abstractions as
+
+much as possible.
+
+So that's why I try to parse it.
+
+I try my best, I but a stream is a connection as far as I know here.
+
+A TCP connection.
+
+So if you're reading that stream of connection of data and multiple threads are reading it as one large
+
+request might be received from one thread and the other part will be received by the other.
+
+Yikes.
+
+That is the worst case scenario because like, oh hey, you got my request.
+
+Can you can you give me the request, please?
+
+So now coordination has to happen.
+
+It's so expensive.
+
+I have to agree with that.
+
+So yeah, this is the interesting thing.
+
+Load balancing.
+
+How do we actually solve this.
+
+The first approach used by memcache d is divide is to divide a collection of streams statically among
+
+the thread, where each thread handles all the requests arriving on its streams.
+
+So each each thread has a single stream.
+
+Why?
+
+Why can't we just say this?
+
+Each thread gets a stream basically right?
+
+So one thread, one stream, one thread, one stream.
+
+The.
+
+This approach is prone to because this way you don't you want you know you're not going to get the like
+
+the two threads dealing with multiple you know same requests right.
+
+All the requests will be handled by a thread.
+
+But now this is a problem with the hotspot.
+
+You're going to get a hotspot problem where one connection will be so busy and the other connection
+
+is so light, so one thread will be overloaded and the other thread won't be overloaded.
+
+And that's a problem in, I guess, in memcached.
+
+But then the second approach used by Ram cloud dedicates one thread to read all incoming messages from
+
+all connections.
+
+So all connections one thread.
+
+It's up to you.
+
+You can design it any, any way you want.
+
+What's the problem with this?
+
+So this is so this thread reads all the messages, all the stream data, which is a bunch of segments,
+
+which now becomes a stream of data and now dispatches the dispatch messages to the thread.
+
+So that thread is responsible to breaking down the boundaries of the message.
+
+It's like, oh, you are a Http request.
+
+Wait, where do you start?
+
+You start here.
+
+Oh, this is where you end because your content length is so it needs to pass.
+
+This all takes CPU processing power right?
+
+And then so imagine if this we can be offloaded to somewhere else.
+
+That'll be really interesting I just I love absolutely love that part where the message boundary is
+
+handled at the transport layer.
+
+I loved this, I loved this, in this design, we.
+
+It's a novel idea that I never.
+
+Yeah.
+
+Because to me, I always think of messages or requests being processed.
+
+Application layer.
+
+But why?
+
+Why do we have to why why not push this down at the layer four.
+
+Let layer four does it this stuff an even better.
+
+Offload this to the Nic, although I don't know if it's a good idea, I think it's going to bite us
+
+in the butt in the future if we float everything to the neck, right?
+
+I don't know, I don't know anything, you guys.
+
+Dedicates one thread to read all the incoming messages from all streams, and then dispatch messages
+
+to the thread of the server.
+
+So the thread is doing a lot of work here.
+
+This is also much better load balancing work because now the thread knows which thread is which, which
+
+thread each thread is doing right.
+
+That's actually very interesting.
+
+So you can do a better load balancing.
+
+There is no hotspotting.
+
+Man, this is a completely different world.
+
+You know, I absolutely love this, but the dispatcher thread becomes a throughput bottleneck.
+
+It makes sense, right?
+
+It becomes a bottleneck.
+
+The fundamental problem with streaming is that units of way in which data is received, ranges of by
+
+do not correspond to dispatchable units.
+
+Work of messages.
+
+Why not?
+
+Why not?
+
+Why not let me let me challenge that.
+
+Let me challenge that.
+
+Can we fix that with DCP?
+
+Can we fix that.
+
+Can I?
+
+Assuming we don't have a limit in my M2, right?
+
+Assume I don't have a limited time to you.
+
+Right?
+
+Because I'm in the data center I'm going to make, I don't know, one gig, my M2.
+
+I don't know if that's even possible.
+
+Let's say it is right.
+
+That means my IP package is so large, right?
+
+Can we even have a gig IP packet two to power what 16 bit.
+
+So that gives us 65 K.
+
+That is tiny dude.
+
+So the largest MTU we can get is 65 K in IPv4 right.
+
+That is tiny dude 65 K.
+
+So that's the largest MTU we can get.
+
+All right okay.
+
+That is tiny I have to agree with you.
+
+All right.
+
+But I'm still going to continue my theory here.
+
+Right?
+
+IPv6.
+
+Uh let's see IPv6.
+
+Yeah it sounds like a 60 4k.
+
+All right.
+
+Uh, regardless let's go back.
+
+All right.
+
+Let's let's let's stick with this.
+
+All right.
+
+So let's say the MTU is 65 K because apparently anything larger than that doesn't make sense because
+
+it can't fit the IP header.
+
+And where did I hear that that sometimes the payload is zero.
+
+So you put the payload length as zero and you can put whatever you want there.
+
+I'm pretty sure there was I read something like that.
+
+I might be wrong, but yeah let's assume 65 K.
+
+Like don't send any message larger than 65 K.
+
+All right.
+
+Let's let's let's let's put some restriction here.
+
+So now the MTU that large then you have the frame is 65 K obviously.
+
+And then you have the IP packet is the 65 K.
+
+And then as a result the MSS will be 65 K minus whatever 40 bytes for the headers.
+
+That's beautiful.
+
+Right this way.
+
+Now you can control each message you send.
+
+Actually send it in a segment.
+
+So now if your message is a thousand bytes have a low level API which you I believe you can flush the
+
+segment one segment.
+
+It doesn't have to be full and have your application treat the segment as a message.
+
+Can we do this?
+
+Can we do this?
+
+Is this even possible?
+
+I'm just challenging this.
+
+I don't know if it's possible or not.
+
+If you can Ncbi treat the segment as a unit of work, then for free we got the length you guys.
+
+That's the message length.
+
+Can we do this?
+
+Can we do this, you guys?
+
+Maybe not.
+
+Maybe.
+
+Yes.
+
+Right.
+
+Unless if this is like if this is if middle middle router tried to play with the segments and retransmit
+
+it, I cannot guarantee that.
+
+I don't think we can guarantee the segment size.
+
+Right.
+
+If you have proxies, forget about it.
+
+Right.
+
+If you have like end to end, the host is behind a proxy.
+
+Right.
+
+And then the proxy is like you're establishing a connection between you and the proxy.
+
+And the proxy establish connection with the back end, uh, actual back end.
+
+Then you, the proxy have to rewrite these segments to the to the back end.
+
+Right.
+
+So you have to make sure the proxy is actually rewriting the same segment sizes, which you cannot guarantee
+
+because there is no these these are not written in stone as far as I know.
+
+Right.
+
+These segment sizes like whatever you receive doesn't won't necessarily go into that I think.
+
+So it might work.
+
+It might not.
+
+But I guess it's safer to create a new protocol.
+
+But I know I would like to give it a try first.
+
+It would be better for each message to be dispatched to a different thread, so messages can be processed
+
+concurrently.
+
+So that's another advantage now that if the thread knows where the message starts, where the message
+
+ends, then it can be, oh, this is one message he thread ticket emitted.
+
+One ticket.
+
+Right?
+
+That's the same thing.
+
+If you if we somehow can guarantee that's what I'm saying, right.
+
+If you can somehow guarantee a message fitting in a single segment, then we can solve this, right?
+
+Can we guarantee that?
+
+I don't have an answer to that.
+
+Let's read this.
+
+Highlighted that I highlighted the red for some reason in this word, the nick should perform load balancing,
+
+dispatching incoming requests across a collection of application threads via kernel bypass.
+
+However, this will not be possible since information about message boundaries is application specific
+
+and unknown to transport layer.
+
+I think I mentioned that, but I highlighted it here again because it's so important.
+
+The fact that the information, the metadata about the message is available at the transport layer is
+
+so powerful, which you think about it, the segment does have a size, right?
+
+The the the length of the actual content of the segment.
+
+This is how that's the length of the segment.
+
+It does have that right.
+
+The data length.
+
+Right.
+
+But maybe it's not guaranteed.
+
+Right.
+
+That's why we cannot use it.
+
+Okay, but what they are inventing effectively is inventing the same concept of a segment, but as a
+
+as a decree, a discreet message here.
+
+Obviously it's more complicated than I'm mentioning, but but yeah, if the if the Nick for example,
+
+knows about the length, it can, it can do the work and then immediately dispatch the message to the
+
+thread.

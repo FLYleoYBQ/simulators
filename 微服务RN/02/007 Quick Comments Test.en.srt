@@ -1,0 +1,139 @@
+Our comment service is all complete.
+
+So let's very quickly do a quick test using postman.
+
+I'm going to flip back over to my terminal to get started.
+
+I'm going to find my terminal window that is inside that common project directory and I'll run NPM start
+
+inside there.
+
+Now I want you to recall that we now have two separate services, two separate express applications
+
+running on our machine.
+
+One is listing on Port 4000.
+
+The other is listening on Port 4001.
+
+So if we want to communicate with our common service, we need to make a request to local host for 1001.
+
+All right.
+
+So now that that is running, let's flip over to Postman.
+
+I'm going to open up a new request tab right here.
+
+I'm going to make a post request because I want to try to create a comment just to get started.
+
+So I'm going to put in my local host for 1001, again, 4001, because we want to reach out to our comments
+
+service.
+
+And we'll make a request to slash posts.
+
+The idea of a post we want to add a comment to.
+
+Now, our comment service right now doesn't really have any idea of what valid post IDs are, so we
+
+can put in any post ID right here that we want to any string whatsoever.
+
+So I'm going to put in just 1 to 3.
+
+That's going to be the ID of the post that we're going to imagine actually exists and then slash comments.
+
+Next up, I'll go to headers.
+
+I'm going to put in a content type of application slash JSON.
+
+I'll then go to Body.
+
+I'll select RAW.
+
+I'm going to make sure the dropdown is set to JSON.
+
+And we'll enter in some JSON right here.
+
+Remember a comment must have a content property.
+
+So I'll give my comment some content of something like I am a comment.
+
+We'll go ahead and send this thing off.
+
+And there we go.
+
+I've got a201 created.
+
+And you'll notice that inside of our response, we've got an array of comments that are associated presumably
+
+with post that has ID one, two, three.
+
+So that looks good.
+
+So now let's make sure that we can retrieve all of our comments with some given post as well.
+
+I'm going to open up another request tab.
+
+I'm going to make a gift request to a local host.
+
+4001 posts and I want to get all the comments that are associated with post one, two, three slash
+
+comments.
+
+Then once again on the headers tab content.
+
+Of application JSON.
+
+We don't need a body because we are making a request.
+
+So I'll go ahead and send I get a 200 OC and there is my array of comments right there.
+
+Just to make sure this is all working correctly.
+
+Let's try to add in just one more comment.
+
+Make sure that we don't overwrite any comment or anything like that.
+
+So I'm going to go back over to my post request tab right here.
+
+I'll change the content to second comment.
+
+I'll send it off.
+
+I can now see inside the response that I've got two comments here.
+
+One that says I'm a comment dealer says Second comment.
+
+And if I go to my get request tab, I can make the get request again.
+
+And yeah, there we go.
+
+Very good.
+
+All right.
+
+So that is it for the very basic, very simple express just stuff.
+
+That's all we're going to really write as far as like simple express stuff goes.
+
+So we're now going to take a pause.
+
+We're going to come back the next video and start working on that React application.
+
+And once we finish that thing up very quickly, we're then going to start to see some really big issues
+
+start to crop up with our current design.
+
+There are some really kind of hidden, nasty stuff inside of here.
+
+Maybe it's not the worst stuff in the world, but it's definitely not very efficient.
+
+So we're going to start to put that React application together.
+
+We're going to start to see some problems with our implementation, and then we're going to start to
+
+figure out how we can solve these things with a microservices style approach.
+
+So quick pause.
+
+See you in just a minute.

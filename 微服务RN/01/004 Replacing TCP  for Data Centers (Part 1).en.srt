@@ -1,0 +1,1097 @@
+Hey, guys, as we reach the end of the course, I thought that I'm going to include a new lecture detailing
+
+a brand new protocol that is not really in production, but this protocol really takes the limitation
+
+of the TCP protocol and looks at it and tries to improve it by really changing fundamental things in
+
+the congestion control algorithms and the flow control of things.
+
+So this this video is already on my YouTube channel.
+
+I started about a little bit.
+
+I did some editing, but I thought I'd include it here as a supplementary.
+
+Uh.
+
+If you reach this level, in this, in this course, then it's working course.
+
+You will be able to understand almost everything that I'm discussing here.
+
+So this is like at the end.
+
+So it's more of like an advanced concept and just pay attention to as we go into each of these in the
+
+bowels of this protocol, it's going to be really interesting to to learn and see how people think,
+
+understand first the problems and then as a result, uh, find solutions that fit this.
+
+All right.
+
+So, uh, let's go ahead and jump into it.
+
+I stumble upon a new paper, uh, written by Professor John Ousterhout, uh, from Stanford University.
+
+Uh, the paper summarizes a new protocol that replaces TCP, which is one of the most abundant if if
+
+not the abundant protocol that is used everywhere, you know, and it's not directly used.
+
+It's probably used by your application right now, even if you don't know it.
+
+Right.
+
+Like Http uses, uh, tcp, I know Http three does switch to Quic, which uses UDP, but a lot of applications
+
+SSH, you know, SMTp, all of these protocols use directly uses TCP as a protocol.
+
+You know, uh, and it's been very popular for years.
+
+So why change?
+
+Apparently when I, when I read the title of this, um, paper, you know, I was skeptical.
+
+You know, we need a replacement for TCP in the data center.
+
+Emphasis in the data center here because, uh, don't don't get defensive like I did when I first read
+
+this.
+
+Ah, another someone who wanted to change things the way we do things, you know, and it's working.
+
+And back end engineering.
+
+Uh, I try to be objective and look at the actual paper and see the original problems that TCP has because
+
+we agree, right?
+
+TCP is not good for everything.
+
+We know that.
+
+That's why we have Quic.
+
+That's why we use UDP directly, especially for gaming, for video streaming, things like that.
+
+Because we know that TCP is great, but also it has limitations because it was designed, you know,
+
+it was ossified is the right word, you know, and it's very hard to change.
+
+But people worked around it.
+
+So in this episode of the BAC Engineering show, it's going to be a little bit different.
+
+It's going to be a little bit longer.
+
+So get a drink, uh, relax.
+
+And uh, let's enjoy this show.
+
+I think I think it's going to be a good, uh, discussion.
+
+Really.
+
+I think it's a good paper.
+
+Or do I think this new protocol that is called Homa, by the way?
+
+Uh, uh, a very common Persian name, like, that's how I know it, because my mom is, you know,
+
+my mom's side is Persian, so that's a very common used name.
+
+And I think Homa is, uh, is, uh, some sort of a mythical bird that always flies and never lands.
+
+I don't know the history, but it's.
+
+I don't know if it's but it's inspired by this, you know, myth, mythology or not.
+
+But regardless, I think this is going to be interesting.
+
+Uh, let's just keep an open mind.
+
+Read it through.
+
+Obviously, I have my criticism.
+
+As usual.
+
+I'll try to keep an open mind.
+
+Read it through.
+
+Let's have fun.
+
+Let's jump into it.
+
+Welcome to the backend engineering show with your host, Hussein Nasser.
+
+Today we're gonna read this, uh, summary paper.
+
+That's not the actual the actual paper for this new protocol that attempts to replace TCP in the data
+
+centers.
+
+Again, very important to emphasize that in the data centers, things in the data center, everything
+
+is tightly tucked in together.
+
+You know, the latency is almost latency when it comes to networking is, is is in a in a in microseconds,
+
+you know, hundreds and microseconds or even even less than that.
+
+Right.
+
+In switches like nanoseconds, hundreds of nanoseconds.
+
+Like so they they invest a lot in this, uh, making these equipments as fast as possible, unlike the
+
+internet, which is like Wild West.
+
+And obviously there is latency, there is limitation when it comes to the MTA's use during the maximum
+
+transmission unit.
+
+We don't have these limits in the data center.
+
+We we are so fast and TCP is apparently slowing development, uh, of applications on the data center.
+
+Let's find out.
+
+I never worked in the data center.
+
+I don't know the challenges of data center.
+
+That's why I'm taking the word of, uh, Professor John here.
+
+And, uh, the references he references.
+
+Let's get started.
+
+We need a replacement for TCP in the data center.
+
+Let's read the abstract.
+
+And by the way, I download the PDF and I started highlighting the important parts that I believe it's
+
+important because it can go through the whole paper.
+
+Obviously it's not that long.
+
+It's just six pages, you know.
+
+But I only don't highlighted the interesting parts that I want to discuss here.
+
+Right.
+
+Abstract.
+
+In spite of its long and successful history, TCP is a poor transport protocol for modern data centers.
+
+Every significant element of TCP, from its stream orientation to its requirement of in-order packet
+
+delivery is wrong again for the data center.
+
+Professor John emphasizes on this statement.
+
+It's just for the data center.
+
+If you're using it on the internet, don't change it.
+
+So think about stream orientation.
+
+So when we talk about TCP now the idea of TCP TCP sits on top of IP and IP has packets.
+
+And if you want to send data through the TCP you ship them into segments.
+
+Right.
+
+No mention of segments at all here, which is something I have to criticize.
+
+You know, it's very hard not to talk about TCP and not mention very critical concept of TCP, which
+
+is the segment, not to mention not in the original, uh, paper, not in this one.
+
+Z nothing.
+
+You know.
+
+So.
+
+TCP has this idea of segments, and segments will have the TCP header, which includes the ports information
+
+about congestion control, other information as well.
+
+Can't remember right now sequences, you know, window sizes, stuff like that.
+
+You know, and this is where the headers actually all the all the information these segments becomes
+
+carries your data.
+
+So if you send a bunch of data, let's say I want to send I don't know, I want to send a whole word
+
+document, you know, that example.
+
+But that will be.
+
+Try to send into this TCP socket.
+
+You know, when you create a connection through TCP and you just stream that whole word document into
+
+the socket, your application doesn't really know about this concept of segments.
+
+The kernel takes care of breaking things down into segments, right?
+
+Sometimes I guess you can have access to those, but you just get a bunch.
+
+This will eventually be broken into multiple segments and will be shipped.
+
+Each segment will be sequenced with a number.
+
+Okay.
+
+Segment number one.
+
+Right.
+
+The first part of the document, second part of the document.
+
+So how many segments?
+
+It really depends on the MTU that down down link layer.
+
+Obviously the how much your Wi-Fi connection can handle, how much your LAN can handle, you know,
+
+and that is your basically the maximum transmission unit, your your neck, your network card effectively.
+
+And that carries on to the maximum the PDU, which is the, the packet uh, size and the IP packet,
+
+which of obviously translates to the maximum segment size.
+
+Right.
+
+So you can send up to maximum segment size worth of content.
+
+But all of this is called a stream.
+
+It's just a stream of data.
+
+It's just in sequence packet.
+
+So if you think about it there is no concept of, you know, request in TCP.
+
+You know, you send uh, the word document.
+
+How do you know if it actually arrives?
+
+Right.
+
+The application has to decide that, you know, because it doesn't know the transport transfer protocol
+
+doesn't know about this discrete, you know, boundaries of your.
+
+Messages, as the paper calls it, or request even the Http request when you send an Http request through
+
+TCP.
+
+There is no concept of a request at the TCP layer.
+
+You know, you send a bunch of bytes, the bytes goes right and the the Http request becomes get slash
+
+Http 114.
+
+We put the headers, all of this becomes a byte string.
+
+And then that byte string is shoved into the TCP layer.
+
+The kernel might use one if you're lucky.
+
+Like I think the 1500 is the maximum segment size in the internet by default in the data center is way
+
+larger than that, obviously, right.
+
+Because they have control of all this equipment, they can increase that.
+
+That basically controls the frame at the data link layer.
+
+So we're still in the abstract and I still didn't get continue I have to I have to shut up and read.
+
+So from its stream, uh, orientation to its requirement of in-order packet delivery, it has to be
+
+an order because you're sending a stream a better arrival order.
+
+Otherwise the word document or the request, the actual content of the request will be arrive out of
+
+order.
+
+Right.
+
+So that's why when you send multiple requests on the same TCP connection, you have no idea at the server
+
+side where the request, the first request starts, where the second request end, we don't have that
+
+knowledge right at the transport layer.
+
+The application has to start receiving everything.
+
+And then it says, oh, okay, this is the request number one, because it ends in a new line or whatever
+
+the Http standard says.
+
+And then the second request starts right there.
+
+So that's what we have here.
+
+We have an order packet delivery.
+
+It is time to recognize that TCP problems are two fundamentals and fundamental and interrelated to be
+
+fixed.
+
+The only way to harness the full performance potential of modern network is to introduce a new transfer
+
+protocol into the data center.
+
+Homa demonstrate that it is possible to create a transfer protocol that avoids all of these problems.
+
+Interesting.
+
+Although Homa is not a API, I keep saying homa as in because that's in Persian.
+
+That's how we pronounce it.
+
+It probably pronounce it different thing.
+
+Homa somewhat.
+
+Might be something else, but I'm going to say homa.
+
+Although Homa is not API compatible with TCP, it should be possible to bring into this is this is really
+
+big, right?
+
+If your application is running on TCP on top of TCP directly, then you cannot use this.
+
+You have to rewrite your whole application to use Homa.
+
+Right.
+
+Because it's a different API, right?
+
+There is no right or read.
+
+The whole thing is different.
+
+You know, it's not as simple as it is.
+
+Maybe they probably when they say it, it's not API compatible.
+
+That means it is literally it's not because the whole thing changes.
+
+We're going to find out the paper doesn't detail this and this is really odd.
+
+It doesn't even mention the header.
+
+How it looks like nothing really.
+
+I try to as much as possible pull information.
+
+There is no concept of ports as far as I've seen.
+
+There's no concept of ports at all.
+
+They just say, hey, host connects to a host.
+
+Why do we need ports?
+
+They just completely removed that concept altogether.
+
+So they saved on the header sizes of the, you know, the messages that they send I got out of bed.
+
+It's clever.
+
+They are reinventing the whole wheel here.
+
+Right.
+
+So it's scary for us.
+
+It's like something new.
+
+We get scared of course.
+
+But yeah, it's, uh, courageous.
+
+Might I say, although humor is not an API component.
+
+Okay, we read this.
+
+Okay, let's read it.
+
+This is the introduction.
+
+I'm going to read just this part.
+
+I'm going to discuss.
+
+However, data center computing creates unprecedented challenges for TCP.
+
+So they focus on what's what's so unique about data centers here.
+
+Right.
+
+The data center environment with millions of cores in close proximity, focus on close proximity, you
+
+guys.
+
+Close proximity.
+
+They are so tucked in together.
+
+This is not a solution for the internet.
+
+Don't bring this to the internet.
+
+I don't think it will fit in the internet to be honest.
+
+Right.
+
+With the way I I've read the design.
+
+There is a lot of chattiness going on, especially with the unscheduled packet in the schedule packet,
+
+and the receiver has to say go ahead and now you can send it or we can wait.
+
+Oh, go, go ahead and send it.
+
+There is a lot of chattiness.
+
+I don't know if it would work in the internet at all with millions of course.
+
+Proximity, individual application, harnessing thousands of machines to interact on microsecond timescale.
+
+So this is the latency is so tiny between the machines.
+
+So we want we are burdened by the TCP protocol could not be envisioned by the designers of TCP.
+
+Yeah TCP the TCP is designed 40 years ago.
+
+Did they didn't know that.
+
+They didn't know that it would get to reach this scale.
+
+So I mean, what they what they built is amazing that it actually survived 40 years.
+
+So I'm going to jump in here and read the requirements.
+
+Okay.
+
+Obviously this is invisible and I can disappear.
+
+That's all right.
+
+If I'm covering the page requirements.
+
+What are we trying to solve here?
+
+Before discussing the problem of TCP, let's review the challenges that must be addressed by any transport
+
+protocol for data centers.
+
+For data centers, again reliable delivery.
+
+The protocol must deliver data reliably from one host to another in spite of transient failures.
+
+So they're not taking that away.
+
+There is a big difference between in-order delivery versus reliable delivery.
+
+So the retransmission we're talking about retransmission here.
+
+If something failed, we have to know that it failed.
+
+It was dropped.
+
+And we need to send it again reliably.
+
+We have to deliver that no matter what the consequences were.
+
+So here the throughput is the concept of throughput is like how many units can be delivered in X amount
+
+of time.
+
+So let's say I can I can process thousand packets, IP packets.
+
+That is in a given second, right.
+
+Versus someone else can process 10,000 packets in a second.
+
+So my that their throughput is better than mine.
+
+I have more they have more throughput than I do, right?
+
+Why?
+
+Because I take more time processing each packet compared to their right.
+
+So you want to increase throughput.
+
+You need to reduce time spent in each packet, thus increasing the throughput.
+
+But that's usually called the data throughput as they call it here.
+
+Right?
+
+What they care about is actually a higher level of throughput, which is the application level message
+
+or request.
+
+So what does it mean?
+
+Even if you say thousand packet, how many requests are there.
+
+Those right.
+
+If you're sending uh, it doesn't really mean a thousand packet doesn't mean a thousand requests.
+
+Not at all.
+
+It could be 30, right?
+
+It depends on the sizes of the request.
+
+Right.
+
+So throughput here is is completely different because each request or each message I keep saying request.
+
+But you can translate it to a message.
+
+They use the word message extensively here.
+
+It's very abstract.
+
+But uh, think of the messages I request when it's going from the sender to the server, right.
+
+And as a result.
+
+How many requests can I send in a in a second?
+
+How many requests can you process?
+
+That is a very important metric in proxies such as nginx, envoy, HAProxy.
+
+How many requests can you pull and request and process.
+
+And that obviously depends on the protocol at the layer seven.
+
+Right.
+
+Is it Http is a Http two, is it gRPC?
+
+How many requests can you process.
+
+And that is another concept that is requirement here.
+
+The ability to send large number of small messages quickly.
+
+So that's one of their requirements.
+
+They really when you notice the the the the the theme that you're going to notice in this paper is they
+
+focus on messages and they're short messages to specific I think they define what what do they mean
+
+by short messages.
+
+And like within the kilobytes.
+
+Right.
+
+Uh, which is I believe it's very common, especially in microservices.
+
+You're probably going to make a small request and a large response, or maybe a large request and a
+
+small response.
+
+Usually requests are smaller than responses, usually.
+
+Right.
+
+I don't I don't I can't think of an example where a request.
+
+Yeah, I guess if you send like a your writing something, hey, I'm posting a tweet.
+
+Right.
+
+So the request in this case.
+
+So I take it back.
+
+The request is large.
+
+The response is tiny right.
+
+But short messages are are often in this case the response is short.
+
+So they want to prioritize short messages.
+
+TCP really works really bad when it comes to short messages.
+
+Just because.
+
+What does it mean?
+
+A short message, right?
+
+A short message is I don't know, let's say 200 or 300 bytes.
+
+You can fit that in a segment, right?
+
+And you can say, you might say, well, short messages to fit in a single segment at the client side.
+
+Uh, some clients can delay sending that segment and wait until it's actually fills up to fill up a
+
+maximum segment size, the whole segment, you know, because it's wasteful.
+
+You're going to see this theme with TCP.
+
+It's don't never send a single byte in a message in a segment.
+
+Always wait to fill it up.
+
+Right.
+
+That's why most implementations today disable this behavior of waiting to fill a message segment, which
+
+is called Nigel algorithm a curl.
+
+Back in 2016, they just disabled that altogether.
+
+No, it's like I have 300 bytes.
+
+Why do you have me to wait?
+
+And again it's not just always waiting.
+
+It's just if there is acknowledgement.
+
+Right.
+
+So that's how I guess part of the things that we're kind of frankensteining on top of TCP, that makes
+
+sense.
+
+Right.
+
+So so I get that.
+
+Let's continue congestion control.
+
+So what is congestion control.
+
+So obviously they don't explain any of these concepts, right?
+
+They assume, you know, and that's my job here to kind of explain and illustrate and demystify anything.
+
+That is not clear, because when I read this, I obviously some of the stuff I didn't understand, some
+
+of the stuff I did and spent some time to kind of I might get some of this wrong, obviously, but.
+
+Oh, well.
+
+Well, that's part of it, right.
+
+Congestion control.
+
+So congestion control is refers to you know TCP has two.
+
+Could control, if you will.
+
+There is a flow control at the receiver side where it says, okay, the host that you're sending to
+
+how much they can handle, how much buffer they have to receive, data, the host itself, how much
+
+bandwidth those guys actually have, you know, at that application site.
+
+And that's called flow control, receiver flow control.
+
+And there is another level of control which is congestion control, which basically usually describes
+
+the middle network.
+
+Now things like in the middle, how much how much can you handle in the middle.
+
+Right.
+
+The routers in the middle and the switches in the middle will buffer packets.
+
+And if those buffers are full for any router of any host in the middle before we reach the end, then
+
+those packets will be dropped and that dropping of a packet will signal to the sender that say, hey,
+
+there is a congestion.
+
+Let me slow down.
+
+And the author of Homo hate this.
+
+They hate the fact that the sender is actually slowing down rating.
+
+You know, the transmission rate, right?
+
+And the congestion control algorithm goes like the first.
+
+There's something called a slow start.
+
+By the way, I talk about all of this stuff in my networking course.
+
+Check it, check it, check it out.
+
+Networks, intercom, all this fundamental stuff I try to explain, you know, so it's all there in
+
+detail, but I'll explain it here.
+
+So congestion control starts with the CB starts with a slow start.
+
+So it will aggressively send send send send send send and then start uh the the another algorithm which
+
+is basically the congestion control algorithm, the normal one where it will create a segment by segment
+
+right until and congestion was detected.
+
+And what does that mean.
+
+And this is where the disagreement here, the authors of the Homer paper here, they disagree.
+
+Where what does it mean to be congested?
+
+You know, the congestion in TCP says if there is a dropped packet or sometimes there is something there
+
+is explicit congestion notification set in the IP header that router set and layer three switches to
+
+be specific.
+
+Also there was a I detected a conjecture or I'm about to be congested.
+
+Yeah.
+
+Could you slow down so that once the congestion is detected by.
+
+If a buffer is filled, packets are dropped?
+
+Timing out as a result in the client said, hey segment, I didn't receive an entry for this segment.
+
+There must be a congestion.
+
+I'm going to have my window, the congestion window, the CW end, right?
+
+And then it will go on right and then slows down.
+
+And that's just really bad apparently for data centers.
+
+Right.
+
+It's it's interesting how they are trying to kind of solve this problem.
+
+You know, they are instead of.
+
+Introduce because let's think about it.
+
+Who is introducing the congestion?
+
+The sender.
+
+Right.
+
+Because it's sending data like there is no tomorrow, right?
+
+It's like sending, sending, sending.
+
+And then eventually it will reach a state where.
+
+No, the routers in the middle there was like a weakest link that cannot handle this because the the
+
+packets will get backed up and the buffers will fail.
+
+And when the buffers fail, then new packets will.
+
+No, they will no have will have no room to sit in these routers.
+
+And as a result they will basically drop the packet will slow down the code.
+
+So they are they're flipping this algorithm.
+
+So I guess it's a spoiler.
+
+Uh, spoiler alert I'm going to explain what Homa does here.
+
+What they did is actually flip it.
+
+They make the receiver decide tell the sender, hey it's okay to send now right.
+
+So what happened here is the the in homa.
+
+The messages will be sent regardless a blindly sent that's what they call it.
+
+They just just send anything you have but only things.
+
+That's called unscheduled packets are scheduled messages.
+
+So they're going to send only few parts of the of each of the message that you're going to send.
+
+They're going to send the parts the the beginning of the message which includes the message length.
+
+And that gives kind of information metadata to the receiver says, oh, uh, this message is short.
+
+Go ahead and send that.
+
+This message is long.
+
+Let's wait a little bit on this.
+
+I'm going to grant you sending these messages, but keep the rest of them.
+
+So the receiver is just orchestrating the congestion, not really congestion.
+
+The receiving the receiver orchestrating the sending.
+
+Right.
+
+So you're going to see a lot of chattiness if you think about it.
+
+Right.
+
+Just this this thing didn't really exist.
+
+I can you can argue that as acknowledgement.
+
+Right.
+
+Coming back and forth.
+
+So they're replacing that with this concept of grants.
+
+I know, I know, I know, I have to continue reading.
+
+In order to provide low latency, the Transport Messaging Transport protocol must limit the build up
+
+of packet in the network.
+
+Queues.
+
+Packet queues can occur both at the edge the links connecting hosts to the top of racks.
+
+You're going to see this mentioned a lot in the paper.
+
+Top of racks uh, Tor I think stands not the onion router.
+
+Not to be confused with the Onion router because I've seen tools like what does Tor has to do with this
+
+top of rack switches.
+
+And in the network core, each of these forms of congestion creates distinct problems, obviously.
+
+All right.
+
+This is, uh, some some of this part is, like, actually my favorite here.
+
+And again, we are we are here in the requirements section.
+
+Right.
+
+What is the requirement for a new protocol in the data center.
+
+So we talked about congestion control.
+
+We want to try to avoid it as much as possible.
+
+Efficient load balancing across server cores.
+
+For more than a decade, network speeds have been increasing rapidly while the processor clock rates
+
+have remained essentially static.
+
+So you see, I'm not a hardware engineer.
+
+I'm not a network engineer.
+
+Right.
+
+But this this actually.
+
+I mean, this makes sense, right?
+
+But I didn't know about this.
+
+Apparently the switches are getting better, the routers are being better, but the CPU is staying the
+
+static, the speed.
+
+Because what is.
+
+What's his name?
+
+Uh.
+
+Moore's law.
+
+Moore's law?
+
+Yeah, that's Moore's law, not Murphy's law.
+
+I'm confused.
+
+Moore.
+
+Moore's law?
+
+Yeah.
+
+Moore's law.
+
+Every 18 months, it doubles.
+
+I think it's slowing down, but network is just keeping the switches are keeping getting better and
+
+better, apparently.
+
+I don't know that.
+
+So that's a again I didn't work in the data center.
+
+So any information here is new to me.
+
+News.
+
+Thus, it's no longer possible for a single core to keep up with a single network link.
+
+You have to have multiple cores.
+
+That is very interesting.
+
+Also, I love it.
+
+I absolutely love it.
+
+So the the fact that you need multiple cores, which kind of translate to these cores, must be load
+
+balanced, like whatever the data coming into your neck has to be shuffled into these cores in an organized
+
+manner and in a balanced manner.
+
+We're gonna we're gonna read later that TCP cannot do this effectively.
+
+It creates this hotspot in a single core per connection.
+
+Because of this concept of connections, both incoming and outgoing load must be distributed across
+
+multiple cores.
+
+This is true at multiple levels.
+
+At the application level, high throughput services must run on many cores and divide their work among
+
+the cores at the transport layer.
+
+A single core cannot keep up with the high speed link, especially with short messages.
+
+Load balancing impacts transport protocols in two ways.
+
+First, it can introduce overhead.
+
+For example, the use of multiple cores causes additional cache misses and coherence.
+
+Second, load balancing can lead to hotspots where load is unevenly distributed around, uh, across
+
+cores.
+
+Right.
+
+So we're going to see like all the packets going to one core.
+
+The other cores are not uh, as even.
+
+And the reason we do this is for stickiness reason.
+
+We want the packets to be processed in the same core as much as possible, so that file descriptors
+
+of the connection live in the processor cache.
+
+And we don't have to go to the memory to fetch those information.
+
+I guess that's, that's that's one way to look at it.
+
+Right.
+
+That's probably why this is the format, the congestion of the software level.
+
+Load balancing overheads are now one of the primary sources of tail latency, and they are impacted
+
+by the design of transport protocol.
+
+It's so fascinating to read this stuff.
+
+Um, if you read it in details that is neck offload.
+
+I'm not going to spend much on this because, uh, to be honest, what neck offload is like is the network
+
+interface controller, right?
+
+That means like we want as much as possible the protocol to run in the network card, the network interface
+
+controller instead of the actual software.
+
+Right.
+
+Because it's way faster to run in the in that hardware environment.
+
+The problem is, I think Linux is.
+
+Very against that, you know, and I when I read that, I think I was like Wikipedia entries and references,
+
+some articles says the reason the links do not want to use neck offloading, like running software related
+
+to transport protocol in the actual neck is because of patches like what if you want to patch this right?
+
+Uh, how do you patch hardware stuff?
+
+And every vendor is going to do it differently.
+
+Right.
+
+So for for specific data center mama me a problem that not might not be a problem because like I say
+
+this, the whole thing will be managed by one vendor, right?
+
+The whole hardware.
+
+But like if there is a security concern, like when their transport protocol and you want to fix it,
+
+you want to fix a bug, like what do you do in Linux?
+
+You just it's a software.
+
+You just patch it.
+
+Right.
+
+And hardware, it's like it's a firmware.
+
+What do you do?
+
+You just you have to like.
+
+Yeah.
+
+It's just it's very complicated to fix.
+
+When I read this like, not a lot of people are in favor of Nick offloading, putting everything into
+
+the nick because of these problems.
+
+Like it's very sticky to update, right?
+
+Especially if you have like a security problems and stuff like that.
+
+I don't know, I know I might be wrong there, but I kind of agree that it's like, yeah, Nick is faster,
+
+but is it worth it?
+
+Let's continue.

@@ -1,0 +1,145 @@
+We've now finished up our first post service.
+
+It's time to now test this thing out.
+
+Now, later on inside the course, we're going to eventually start to write some automated tests to
+
+make sure that all of our services work as expected.
+
+This is a really important aspect of microservices and we're going to go into great detail on it over
+
+time.
+
+But for this very first service, we're going to test it out manually to test out our service manually.
+
+We're going to use a very simple API client.
+
+So I'm going to go to postman and find the Postman API client tester.
+
+Now, this is a very small desktop application that you can use to make arbitrary API requests to any
+
+given endpoint.
+
+We're going to use Postman to test out this personal service or two that we put together just to save
+
+ourselves a little bit of time.
+
+If you do not want to download and install Postman, that's totally okay.
+
+This stuff is really optional.
+
+I just want to make sure that our services are working as expected, so go ahead and download the application
+
+if you have not already.
+
+Once you download the app, you can open it up and you'll see a window like this right here.
+
+Inside of this window, we're going to open up a new tab on the top left hand side and we'll customize
+
+a request that we're going to issue to our post API.
+
+I'm going to first get started by attempting to create a new post.
+
+So I'll change the method of the request that we're going to make to post.
+
+And I'll make a request to local host Poland for 1000 posts.
+
+I'll then go to the headers tab.
+
+I'm going to specify a header here with the key of content type.
+
+I'll give that a value of application JSON.
+
+And then, of course, we need to add in a body to the request and specify the title of the post that
+
+we're trying to make.
+
+They'll go over to the body tab.
+
+I'm going to select RAW and I'll make sure that over here on the right hand side this dropdown is set
+
+to JSON.
+
+We're then going to write out a little bit of JSON data to send to our API.
+
+I'll put down a set of curly braces.
+
+I'm going to put in a key inside of double quotes because this is JSON that we're writing right here,
+
+not JavaScript code.
+
+I'll give it a title of first post like so.
+
+Once I've got that all put together, I'll then send the request off.
+
+And then down here at the bottom, I should see a status in the response of 201 created, and I should
+
+see the ID and title of the post that we just made.
+
+Okay, so it looks pretty good.
+
+So now let's do another quick test.
+
+We're going to make sure that we can retrieve all the posts that have been created.
+
+So I'm going to make a new tab inside of Postman.
+
+I'll make sure that I'm going to make a request.
+
+I'll enter in a request URL of local post 4000 posts.
+
+I'll go to headers.
+
+I'll put in content type.
+
+Of application.
+
+Jason.
+
+And then in this case, because we're making a request, no body required.
+
+Let's go ahead and send it right away.
+
+And there we go.
+
+So we can now see our post coming back to us in the form of one big giant object.
+
+Let's say this thing looks like it's working correctly.
+
+Now, as a quick reminder, if we make any change to our code inside of our project, that's going to
+
+restart our server.
+
+And because we are storing all of our posts in memory, all of our posts will be automatically dumped.
+
+So if I go back over to my editor right now and I just add in, say some comment right here and save
+
+the file, I've now restarted my server automatically because we're making use of node mode.
+
+So if I go back over to Postman and make another get request, I will no longer have any posts.
+
+So just something to be aware of.
+
+At some point in time.
+
+If you make any change, you're going to start to dump a lot of data.
+
+Okay.
+
+So I'd say that our post service is working correctly now.
+
+We're not going to do a lot of testing like this throughout the course.
+
+Manual testing is what I mean.
+
+We are going to do a lot of testing, automated testing.
+
+So we're going to now take a break.
+
+We're going to come back the next video.
+
+We're going to start to put together our comment service, and I'm probably going to leave it to you
+
+to do a test with Postman really quickly to make sure that our comment service works as expected as
+
+well.

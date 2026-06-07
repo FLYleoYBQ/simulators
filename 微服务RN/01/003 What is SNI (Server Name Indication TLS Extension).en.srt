@@ -1,0 +1,2203 @@
+Hey guys, I hope you're enjoying the Fundamentals of Network Engineering course.
+
+And.
+
+It's almost like a year since I published this course, and there has been a similar questions that
+
+have been bubbling up.
+
+And one of the, you know, the the question that keeps coming up is related to SNI or general TLS extensions,
+
+right?
+
+And so I thought I'll bring some of my lectures that I did on YouTube and group them curated a little
+
+bit and add them as its own lecture in this extra section, and I think you're going to find it useful.
+
+Hope you enjoy it.
+
+What is going on guys?
+
+My name is Hussein and in this video I want to talk about SNI server name indication.
+
+And I did make a video about the SNI, but I learned so much after that.
+
+I want to kind of remake that video, but with a with a kind of different eyes and lens.
+
+How about we jump into it?
+
+So server name indication guide before we explain what it is, we got to know why does it exist.
+
+There is a there is a problem.
+
+There is a solution.
+
+And then SNI came to solve this problem.
+
+And here's the problem guys IP addresses this.
+
+Assume this is 1234.
+
+This is one public IP server and this is the IP address.
+
+And I have a website.
+
+And I purchased this public IP address.
+
+And you know how expensive those static IP addresses are because you want your IP address to be static.
+
+Right.
+
+Because you don't want to update the DNS every time.
+
+I mean, you can, but that's just painful.
+
+So you get a static IP address and you host your website there and you run port 80.
+
+Let's assume no security for now.
+
+Right?
+
+And then you start hosting your beautiful website.
+
+And let's say this is called a.com right.
+
+That's the website okay.
+
+And then you add an entry that says hey 8.com is actually this IP address.
+
+And that's the DNS right.
+
+Do on us.
+
+There is now the encrypted DNS and all that stuff.
+
+But I don't want to go there, man.
+
+The mess that goes recently.
+
+Oh my God.
+
+Right.
+
+It's another topic for another day.
+
+But yeah.
+
+So that's the DNS.
+
+So this client want to connect to this server says hey I want it to go to a.com when I get to make a
+
+git request right.
+
+Slash eight or com.
+
+First of all says, hey, where's the.com ping.
+
+Get the IP address and establish the TCP and three way handshake and all that jazz and says, hey,
+
+I want to go to 8.com.
+
+And now the server will say okay 8.com.
+
+There is a property called the host header here in the get request.
+
+Right.
+
+And that includes a.com right.
+
+And with that, the server receives this.
+
+Okay, you actually want to go to 8.com and you might say, Jose, what the heck are you talking about?
+
+Of course they want to go to 8.com because we just DNS that thing literally a second ago.
+
+Right.
+
+So why does the user need this extra header in the Http protocol.
+
+Well that's a good question.
+
+We'll come to that.
+
+So at dot com there are probably there is a folder here somewhere called a.com.
+
+And that is like there is an index dot HTML and there is the content JavaScript and all that jazz right.
+
+And that's fine and dandy.
+
+But here's the thing.
+
+Webmasters are greedy.
+
+They want to host multiple websites.
+
+Just one website is just a waste for a whole IP single static IP address, right?
+
+You want to host seven eight websites on the same because what what's the website is just a bunch of
+
+content like static content.
+
+Yeah, with JavaScript and all that stuff.
+
+But but yeah, it's just folders.
+
+It's just content.
+
+Just code.
+
+Right.
+
+So people and says, okay, here's what we're going to do.
+
+You can create another folder called b.com right.
+
+And then create a completely different website.
+
+xHTML, and then that should work, right?
+
+Because when you make that DNS right, entry 1.3.4 also points to be.com.
+
+So you're going to create a new DNS entry that points to the same IP address.
+
+So wait a second.
+
+Now when you make a Get request.
+
+You just specify the host header I want to go to actually b.com.
+
+Now when you actually want to make a Get request, you do the DNS, you get the public IP address and
+
+then you say TCP connection, all that jazz and then oh get request I want to go to b.com.
+
+So the server receives this all you want to go to b.com or b.com.
+
+There is the here's the folder.
+
+Take it.
+
+Be dotcom content.
+
+Awesome.
+
+But guys, all of that stuff is what this is unencrypted.
+
+This is all unencrypted.
+
+So when the encryption when Https came into the picture.
+
+This whole thing falls apart.
+
+Because here is the thing, right?
+
+I didn't still explain what this is, right?
+
+All of this stuff fall apart.
+
+And let's explain this with the Https.
+
+Right?
+
+It's the whole the whole thing with the steps.
+
+Awesome.
+
+Let's now do https.
+
+Right.
+
+So what's the difference?
+
+Hussein.
+
+It's the same thing.
+
+Well we'll see.
+
+Here's the thing.
+
+When I first of all I want to go to let's say a.com.
+
+Right.
+
+That's good.
+
+That's that's fine.
+
+I need to do the DNS.
+
+I get one, two three, four and I establish a TCP connection.
+
+Right.
+
+It's a two way connection.
+
+Send send ack ack.
+
+We talked about the TCP handshake.
+
+Check it out.
+
+But what is after the TCP connection if I am using https tls handshake.
+
+Right.
+
+What do we do in the TLS handshake.
+
+The first thing we do is client hello.
+
+Right.
+
+And we say yo sup I want.
+
+To establish a communication with you.
+
+I will establish encryption.
+
+So I'm going to agree on the key.
+
+And you're going to agree with the key.
+
+And you give me your certificate sir.
+
+So all right.
+
+So that's and that's the IP address and all that stuff.
+
+Right.
+
+So the Diffie-Hellman I'm going to go to TLS.
+
+Check out this video here right here if you want to learn more about the TLS handshake.
+
+But yeah if I get this handshake now the server is supposed to respond with the certificate, right.
+
+And once the certificate we talked about.
+
+What certificate?
+
+The certificate proves that you own a.com.
+
+But guess what?
+
+How the heck does the server know which certificate to serve?
+
+Because he or she and why?
+
+I'm misgendering the server, right?
+
+They write actually.
+
+Have two observers, so they have two certificate.
+
+How do I know which one to serve?
+
+You don't.
+
+So you're stuck because do you serve a dot?
+
+But how do you know that the user actually requested a dotcom?
+
+Nothing in the TLS.
+
+Hello.
+
+Actually specify the host name?
+
+Nothing.
+
+Absolutely nothing.
+
+It just there is an IP address.
+
+And that's it.
+
+There's nothing else.
+
+So how do you know what certificate to host?
+
+Meet is an AI, which is just a bunch of extension that adds this extra TLS.
+
+Hello?
+
+The name.
+
+And that's.
+
+So in the hole in the hello, we add a string called the SNI Server Name Indication and it's almost
+
+available on every single web server.
+
+Every single web server has this SNI.
+
+So it says a.com and now say oh, you want to go to a.com share because the server is from Boston.
+
+You say share.
+
+Let's take it to the top and bring it that certificate.
+
+All right.
+
+And then we're going to serve it a.com certificate.
+
+Right.
+
+And then the server will serve the.com certificate.
+
+If you want to establish with.com just specify b.com.
+
+And then we're going to send you back b.com certificate.
+
+And after that.
+
+Because after that we send the actual after we establish the TLS encryption and all that stuff.
+
+This will be encrypted.
+
+That was supposed to be a lock, by the way.
+
+That's a beautiful lock.
+
+And it says, okay, I want it to go to a.com.
+
+And and yeah, I want this is the host and I want to go to a.com.
+
+Right.
+
+And here is where we actually serve the content of a.com.
+
+Right.
+
+The problem here with the TLS is we didn't even reach to the stage where we don't know which certificate,
+
+which certificate to serve in order to actually reach the content.
+
+Right.
+
+That's why the connection is always terminated.
+
+So we needed an SNI.
+
+So we can either provide default certificates that capture both, which is very, very expensive.
+
+Those wild card certificate.
+
+But that's that's much better way.
+
+Obviously there are some problems here.
+
+So what happened guys questions comments in the comment section below.
+
+Guys what if I do this in Google 1234?
+
+HTP is just the IP address without host.
+
+Will this work?
+
+Write your comments below and then pause the video.
+
+So this will fail and I take it back.
+
+This.
+
+It depends on the configuration of the server.
+
+It will fail because first of all it's okay.
+
+We're going to do 12341234.
+
+Let's establish a connection to port 443.
+
+By the way if we're going to talk about that.
+
+But you guys know already I'm going to establish and I'm going to do TLS.
+
+Hello.
+
+And the SNI name will be 1234.
+
+And the server will receive it and says what the heck is 1234?
+
+I don't have a site called 1234.
+
+I don't have a site called 1234.
+
+I don't have a certificate called 1234.
+
+So that will fail.
+
+If you configure your web server to have a default certificate like let's say one two, three, four
+
+always serves 8.com, then you're going to get certificate 8.com.
+
+However, this will fail because a get host will also have 1234 on it instead of the 8.com.
+
+And then when you try to actually serve the content it says like what the heck is one, two, three,
+
+four?
+
+I don't have a host one, two, three, four again, if the server is configured to serve default content,
+
+you can serve this, so you might get away with it if you want to.
+
+Right?
+
+But yeah, I show all of that stuff in practical details because some of you yeah let me like Hussein
+
+you don't do practical videos anymore I do.
+
+I just like to relax sometime and and do virtual boarding.
+
+Sue me.
+
+Don't sue me, guys.
+
+All right?
+
+I love you.
+
+All right?
+
+So, yeah, I like to mix things up a little bit.
+
+All right.
+
+Obviously, guys, final point.
+
+SNI is not perfect.
+
+And the reason is because when we send this beautiful.
+
+This is a mess.
+
+I'm.
+
+I'm making a mess, guys.
+
+All right.
+
+If when we send this TLS handshake, there are colors.
+
+Sheesh.
+
+Why why am I not using colors?
+
+This is the TLS, by the way.
+
+If I'm sending the TLS handshake right, I'm sending a.com in plain text because this happened before
+
+the encryption.
+
+Right.
+
+So this is in plain text.
+
+So Karen here.
+
+That's supposed to be a skirt, but.
+
+Sure.
+
+Yeah.
+
+Karen can sniff, and that's how it is.
+
+Sniff, by the way, guys, and know where you're going because of and.
+
+They still know where you're going.
+
+All right.
+
+So they can know.
+
+They know where you're going.
+
+Right?
+
+Obviously they also know where you're going because you just requested a DNS.
+
+And DNS uses UDP right.
+
+And UDP is not encrypted.
+
+Right.
+
+Unless we go with DDoS, which is Firefox is enabling for us recently, which just destroyed firewalls
+
+enabled for a day or for a day, I think.
+
+And it just slammed down the DNS provider next DNS, I think.
+
+And it just like died because they had like a bug.
+
+They they basically lost the DNS provider to do the encryption.
+
+But yeah.
+
+Anyway guys.
+
+So yeah, there is a new extension called e SNI that encrypted SNI which essentially encrypt that stuff,
+
+but it will go with the Dodge the DNS over Https.
+
+All right guys, that's it for me today.
+
+That's a quick video.
+
+Just chatting a little bit about the SNI technology over virtual board.
+
+And let me know if you enjoy these kind of videos.
+
+I'm going to see you in the next one.
+
+You guys stay awesome.
+
+Server Name Indication, or SNI for short, is a TLS extension that allows the client to specify which
+
+host it wants to connect during the TLS handshake.
+
+This allows multiple domains multiple websites to be hosted in a single public IP address.
+
+We could not have done this right.
+
+Shared hosting before SNI, right?
+
+At least secure shared hosting before SNI, right?
+
+So in this video I want to talk about the following.
+
+I want to talk about what is a CNI.
+
+Right.
+
+It's like a little bit why did we invent this deck?
+
+Because that's what we don't invent anything in software engineering.
+
+Right.
+
+Without a reason.
+
+Right.
+
+So there is always a reason.
+
+So why is this we're going to talk about that a little bit.
+
+And we're going to start seeing timestamp.
+
+You can jump into the interesting part of the video.
+
+And the second part of the video, which will take most of the part of the video is really is we're
+
+going to set up an SNI with a proxy.
+
+So I am going to actually show you how to do an SNI.
+
+And what does that mean?
+
+I am going to set up not one, not two, but three.
+
+Secure Http two running on TLS 1.3 website on my Mac book, right on my Mac.
+
+And guess what?
+
+I'm going to.
+
+I'm not going to spend a single penny.
+
+Everything is going to be free.
+
+It's going to be public.
+
+Three public distinct websites.
+
+Right.
+
+And I'm going to give them distinct names.
+
+This website I don't know is going to call it Jenny's Donuts.
+
+And this is a marked tire.
+
+Pros.
+
+And the third one I think is Ali's iPhone repair.
+
+Right.
+
+And all of them are just a bunch of applications that are running on my website.
+
+So we're going to show you how to do that.
+
+Stay tuned.
+
+And finally, we're going to talk about a little bit of the limitation of this server name indication.
+
+Because nothing nothing is perfect and how Cloudflare and others from Apple, I think invented this
+
+new proposal called encrypted SNI.
+
+Right.
+
+We're going to talk about that if you're interested about all that jazz, stay tuned.
+
+If you're new here.
+
+Welcome.
+
+My name is Hussein.
+
+In this channel we discuss all sorts of software engineering by example.
+
+So if you want to become a better software engineer, consider subscribing and hit that bell icon so
+
+you get notified every time I upload a new video.
+
+With that said, let's just jump into the.
+
+As in I what is this and I.
+
+Okay, so here's the problem we're trying to solve.
+
+Okay.
+
+I want to host a website.
+
+Why do you need to host a website?
+
+Duh.
+
+You need a public IP address so people can communicate with you routing.
+
+Or you cannot host it on 192168.1.1.
+
+Right.
+
+Or ten .0.0.2 unfortunately, because that's a private IP address, it's not routable.
+
+Well, you can do some port forwarding, but that's out of caution right now.
+
+Yeah.
+
+So you need a public IP address.
+
+You need a content right.
+
+You need HTML pages NodeJS application Python Django right IIs anything right.
+
+Proxy nginx anything that serves web traffic.
+
+Right.
+
+The final thing you need is a DNS record that tells, that makes this ugly IP address into a beautiful
+
+address that you can send to your users, and they can go to your website.
+
+Jeni's donut.com right Mark tire pros and is iPhone services repair right I don't know Steve's brothel
+
+right.
+
+All anything right.
+
+And that domain will point to the public IP address okay.
+
+So.
+
+What I want.
+
+If I want to start multiple websites, right?
+
+What do I do?
+
+Well, you need another public IP address.
+
+Nope.
+
+That's so expensive.
+
+Nobody has that money, man.
+
+Nobody has that kind of cash.
+
+Public IP is are so expensive.
+
+So people turned into this thing called shared hosting, where they want to host multiple websites into
+
+a single public IP address.
+
+Yes, sir.
+
+It is possible.
+
+So we did hacking.
+
+We did some hacking stuff.
+
+How do we do it?
+
+Well, that's how we do it.
+
+We want to host multiple websites in a single public IP address.
+
+Well, we need some trickery.
+
+People of the internet in Http 1.1.
+
+They invented this hackery and it's called the host header.
+
+It's not really a hack, but it's very critical.
+
+This solves the problem of proxying because you couldn't do proxying without the host header back.
+
+In Http 1.0 and Http 1.1, they introduced the host and they killed two birds with one stone.
+
+I'm sorry Peter.
+
+We fed two birds with one stone.
+
+Okay.
+
+Geez.
+
+Okay.
+
+Host okay, so we introduced the host header.
+
+And now if you specify during your get request you have to specify which host do you really mean.
+
+Right.
+
+You might say well I am actually I just connected to it.
+
+But no that's not enough.
+
+You have to tell me with every request.
+
+What do you mean?
+
+It's a stateless request.
+
+Http is stateless.
+
+So once you tell me that.
+
+Well I have a key to key off with.
+
+Right?
+
+I'm going to key.
+
+Hey, if you really.
+
+Yes, you're you have established a designated TCP connection with my public IP address one 144 .1.1.1
+
+yeah, but if you send me a Get request saying, hey, I want I want Jeni's donuts, right.
+
+Host I'm going to look at the host.
+
+Oh you want Jeni's donut.
+
+That's that folder in user var okay.
+
+And if you say I want Steve's brothel oh whoa.
+
+Let's go to that website then.
+
+Okay.
+
+That folder or maybe it's, it's another port running on another application on port 8080.
+
+Oh.
+
+Let's go there.
+
+That's where we put the brothel there.
+
+Okay.
+
+And then if you want to go to I don't know Mark Tyler Pro.
+
+So that's folder.
+
+And then we can key off the stuff that seems to be solved.
+
+The problem.
+
+Why do we need a CNI then.
+
+Well host sir is part of Http which is the data portion which is not secure.
+
+Right.
+
+So if you used Https then and then you establish the communication.
+
+We don't have that information right during the TLS.
+
+So we need a problem.
+
+We need to solve this problem.
+
+We need to know this host earlier okay.
+
+We need a host header during TLS.
+
+Right.
+
+And we talked about I'm going to reference the video here okay.
+
+So if I'm doing TLS with you I'm doing a client.
+
+Hello.
+
+Give me a way to tell you the host.
+
+Right.
+
+And you serve me what certificate matches your host.
+
+Because that's part of the Https, right.
+
+Because you know cert https, you come with a certificate that proves that you are a marks tire pros
+
+or Jamie's donut.
+
+Right.
+
+You need to obtain this certificate from a certificate authority.
+
+So how do you know during TLS negotiation what host to use.
+
+Right.
+
+That's part of another problem to solve.
+
+Right.
+
+So we need to know that does meet SNI sing server name indication okay.
+
+So server name indication during the TLS I'm going to go through an example here.
+
+Right.
+
+And it's supported in major browsers IIs supports it.
+
+Nginx supports it HAProxy supports it.
+
+Other proxy supported I don't have a whole list, but it's a thing now right.
+
+It's already have this limitations and we're going to talk about it at the end of the video.
+
+But yeah.
+
+So jumping to TLS 1.3, if you're not on TLS 1.3 please be in TLS 1.3.
+
+Guys don't be on 1.2 okay.
+
+Yeah.
+
+It's much, much more powerful, much more secure single round trip instead of two.
+
+All that jazz, right.
+
+And here's the thing.
+
+We have Mark Taylor prose here.
+
+And there's the IP and there's the index.
+
+Right.
+
+The HTML.
+
+And this guy sends a client.
+
+Hello.
+
+That's how you always use work without SNI.
+
+Okay.
+
+This in the client.
+
+Hello says hey, I support this at Key Exchange.
+
+I support these symmetrical key algorithm ciphers.
+
+Please tell me what to do okay.
+
+And it's going to do a Diffie-Hellman in the middle as well.
+
+It's going to generate the private and public key, merge them and send it to the other side.
+
+I'm not going to talk about that in this video, but the public the server here receives it and it will
+
+send a server hello with a certificate immediately because it only have one certificate in this case,
+
+right?
+
+Because it only hosts one website.
+
+Right.
+
+So it will send the certificate of Mark to browse.
+
+Okay.
+
+Along with maybe an ocsp stapling and other jazzy stuff.
+
+Right.
+
+And then obviously once they establish the symmetric key, they agree on it.
+
+This guy encrypts the Get request and send it and then yeah, this receives it.
+
+And that's how TLS 1.3 works.
+
+Right.
+
+That's how we serve the certificate.
+
+The problem with that what if I have three websites I have Jenny's farm, strawberry farm, I have Alice
+
+I.
+
+On come.
+
+I have marked pros and all share the same public IP.
+
+So it's a single TCP connection, right?
+
+But it serves a different domain I need more.
+
+Discriminator, some other stuff to discriminate this thing.
+
+So and I meet S and I make a client.
+
+Hello.
+
+And in the client.
+
+Hello.
+
+By the way I am going to ally-iphone.com.
+
+I don't want Jenny's.
+
+I want an iphone.com I.
+
+You have to explicitly tell me now that you told me that.
+
+Well I can okay I I'm going to look at that and I'm going to show you how to do it, initiate proxy
+
+and look at that.
+
+And then it says oh Ali iPhone I'm going to serve you the certificate of Ali iphone.com okay.
+
+And then obviously the negotiation of Diffie-Hellman have done they they agreed on a symmetric key and
+
+they encrypted it perfect for security and all that jazz.
+
+They decrypt the bat, send the headers that come all the beautiful stuff.
+
+Right.
+
+Cool stuff guys.
+
+Right.
+
+Let's go to the demo, guys.
+
+All right.
+
+So here's what we're going to do.
+
+We're going to host not two not one not three.
+
+We're going to host three secure Http two websites on my Mac right.
+
+With TLS 1.3 and all of that with three distinct domains and all of that for free.
+
+We're going to use no ip.com because I'm cheap like that okay.
+
+I'm not going to pay a provider to do all that stuff when I can do it here.
+
+Okay.
+
+Just to show you that you can actually do it.
+
+You don't need fancy stuff, right?
+
+Eventually I'm going to make a cloud video, but I'm just like that, right?
+
+I want to do different things.
+
+So what I'm going to do, I'm going to open a port 80, port 443 on my router that maps to my Mac address
+
+so that an external traffic goes to my internal Mac address.
+
+I'm going to close those ports after the video.
+
+So this is just to show you.
+
+And here's what we're going to do.
+
+We're going to do a proxy because that's what I know I know I'm going to make another video in the future.
+
+I'm going to reference the full course H.R.
+
+Proxy that I did.
+
+It's free.
+
+Yeah.
+
+Go check it out.
+
+It's a proxy from nuts to bolts.
+
+Is that how you say nuts to bolt?
+
+Yeah, all that stuff, man.
+
+Go enjoy it.
+
+Right.
+
+I'm going to show I alpn right.
+
+Application layer protocol negotiation to do H2 because H2 is cool ish.
+
+Right.
+
+Then we're going to do TLS 1.3 as well.
+
+Right.
+
+Let's just jump into the demo.
+
+All right guys I have here on my Mac three web servers that I spin up with three distinct websites.
+
+Right.
+
+The first website is called Ali's website.
+
+This guy's repairs iPhones and the application is running on port 8080.
+
+And the second website is running on port 8081 and it's Jeni's donuts website.
+
+And then finally there is Mark website, right?
+
+Yeah.
+
+Mark repairs tires and he's an expert garage, right.
+
+He has a garage who repairs cars, all right.
+
+And tires and all that stuff.
+
+And his website is running on port 8082.
+
+All of them are running on my Mac.
+
+Right.
+
+And let's just test this thing out.
+
+So that's the first website is running on port 8080.
+
+Okay.
+
+Just an image.
+
+That's the second website 8081.
+
+That's the third website 8082.
+
+Cool.
+
+All right.
+
+So what I want to do next is I'm going to spin up an H.R.
+
+Proxy.
+
+Right.
+
+I already installed the proxy.
+
+I'm not going to go through the process again.
+
+I'm going to reference the video for the H.R proxy course, just to go through it and to do the details
+
+of it.
+
+Okay.
+
+So let's go ahead and spin up a some configuration.
+
+Right.
+
+So we're going to do here is I'm going to create a configuration for H.R proxy.
+
+Right I'm just going to call it I don't know a website dot cfg okay.
+
+And the proxy proxy requires a front end where things connect to right.
+
+I'm going to call it F anything.
+
+Right.
+
+And then I'm going to bind all my interfaces right on port 80 for a start.
+
+Right.
+
+Because for now let's just do a port 80 okay.
+
+And here's what I want to do I want to do right.
+
+So I want to use the mode Http because I want this to be a layer seven proxy okay.
+
+All right.
+
+Now that we're playing on this layer seven proxy layer seven layer, what we want to do is essentially
+
+add more information here.
+
+Let's add some timeouts right.
+
+The timeout is a client timeout.
+
+I want the client to essentially give up right.
+
+If the client is stopped send me an information after 10s I want to close this connection.
+
+And I'm going to create a back end here called Ali.
+
+Right.
+
+And the back end Ali is basically going to port to the Ali server, right.
+
+Which is 127.0.0.1 on port 8080.
+
+Right.
+
+That's 880 conveniently.
+
+Does it tell me?
+
+Yeah, this is 1880.
+
+All right.
+
+And let's use some timeouts.
+
+Timeout server DNS I explained all that stuff in the other video.
+
+But essentially when do you want how long do you want me to if I want to connect to the server what
+
+is the back end timeout servers.
+
+Let's just use the default thing.
+
+10s is just good enough.
+
+And then Jenny, another back end.
+
+What's the server for?
+
+Jenny?
+
+Jenny server server 127.0.0.1 8081 I think.
+
+Yeah.
+
+Then let's just use the timeout.
+
+Timeout.
+
+Right now we have all the timeouts.
+
+We need to also make sure that all the modes are also Http, right.
+
+So we're all playing on the same layer, the layer seven.
+
+Essentially that's very critical if we want to start reading the host headers and other stuff like that
+
+okay.
+
+So let's go ahead and try that.
+
+Looks like it's good.
+
+So let's just do that.
+
+All right.
+
+So now I'm listening to port 80.
+
+Let's test this thing.
+
+Yeah.
+
+So if I go to localhost.
+
+That points me to Ali's website.
+
+Always, right.
+
+Okay.
+
+If I go to Hussein Mac.
+
+That also takes me.
+
+That goes, that's my host name, right?
+
+If I go to my public IP address, what's my public IP address?
+
+That's my public IP address.
+
+If I go to that right.
+
+It also takes me to that because my public IP address, I have a rule on my router that says, hey,
+
+anything from the public internet on port 80 on your router forwarded to my machine Hussain Mac on port
+
+80 and anything on 443 also do it the same thing.
+
+Okay, we have all the pieces.
+
+The next piece is let's create three domain names.
+
+That all goes to each one of these guys.
+
+Okay.
+
+How do we create domain names.
+
+Right.
+
+Very simple.
+
+Go to no ip.com and register for free I already registered right.
+
+So if I if you go there I'm going to create now three host names.
+
+Right.
+
+So let's go ahead and create the host names.
+
+I'm going to create a host name here.
+
+And I'm going to use void default I don't know something like a DNS king.
+
+Let's do DNS king.
+
+Sure.
+
+And I'm going to call this Ali Dash website okay.
+
+And that points this.
+
+Ali Dash website dot com.
+
+It's a free obviously the DNS because you don't get to choose a beautiful name, right.
+
+That points to this public IP address and you're going to create that host name okay.
+
+That's Ali website.
+
+The second website I'm going to do Jenny Dash website just to remember.
+
+And it's also DNS king.
+
+So we don't remember.
+
+We don't forget and we create an A record.
+
+And then finally Mark Dash website and then finally the DNS name.
+
+And I think we're good.
+
+Right.
+
+So now we have three website.
+
+And that's what gives you it gives you three four by default.
+
+You don't have to pay anything okay.
+
+So now after a while right.
+
+If I take this or this or this, all of them will point to what to my public IP address.
+
+Right.
+
+Which is this guy 47.111, which will always take me to what?
+
+To Ali's website.
+
+Right.
+
+But I do not want that.
+
+I want to do this if statement right, I want hey, if the host which by default all browsers sends
+
+right on the Get request because we're Http 1.1 and above always sends the host header, we know which
+
+host do you really mean.
+
+We can key off that.
+
+And we're playing on the proxy Http layer which is layer seven.
+
+So we can do that right.
+
+So now let's let's try that.
+
+Maybe it's it's going to take time to update.
+
+But it looks like it's already updated.
+
+So Ali's website and Jenny's website all of them will essentially get updated.
+
+Okay.
+
+Let's go back to the configuration here and do one last thing okay.
+
+If we're going to do, we're going to we're going to remove this.
+
+We're going to only use the back end.
+
+Ali.
+
+We're going to add an if statement here.
+
+If the header.
+
+Host is equal to.
+
+Jenny Dash website does dot DNS king?
+
+Is that what we called it?
+
+Dot com.
+
+So yeah.
+
+Yes DNS king.com.
+
+Then I want you to use that right.
+
+If use the back end.
+
+Oh, wait a second.
+
+This is Ali.
+
+So, Jenny, I want to use Jenny if the Jenny's website.
+
+And I want you to use Ali back end if.
+
+The header of host is equal to alley dash website dot DNS king.com.
+
+I think she means case sensitive.
+
+I might be wrong there.
+
+Okay.
+
+Use back end mark.
+
+Right.
+
+If.
+
+Header.
+
+Host.
+
+Dash I.
+
+And Mark website.
+
+Dot DNS.
+
+Com.
+
+Up until here.
+
+We don't we didn't we didn't use any and I this is just pre right.
+
+All right.
+
+Let's clean things up a little bit I think that should do it.
+
+All right.
+
+So now.
+
+All the config looks good.
+
+Let's take a look.
+
+So if I go to.
+
+So if I go to Jenny's website DNS king.com, you can see that now this guy serves me this.
+
+How about we go to Mark.
+
+If I go to Mark website dot DNS king.com you can see that Mark website is served.
+
+And finally.
+
+Uh, if I go to.
+
+What is the final?
+
+Was it Ali?
+
+Ali website?
+
+You can see that Ali's website is served.
+
+All right guys.
+
+So now we have pre.
+
+But this is not secure.
+
+How do we do security.
+
+We need certificate for each of these guys.
+
+So we're going to use Letsencrypt to get a certificate.
+
+Certificate for each of these puppies.
+
+Let's do this.
+
+Okay.
+
+I'm going to spin up a new one.
+
+Right.
+
+The command for to get a certificate.
+
+So let's make sure you have Letsencrypt installed.
+
+Right.
+
+And again I went through that process.
+
+I'm not going to go through it again, but I'm using Letsencrypt certificate authority to get a certificate
+
+for my three domains.
+
+Let's do this.
+
+So sudo cert bot cert only because that's what I'm interested in.
+
+And dash dash standalone okay.
+
+That's how I do it.
+
+When I do that you're going to be prompted and we have to do it sudo because they put the private keys
+
+and public keys in a secure place.
+
+So you need to be root for that.
+
+And here's the thing.
+
+What is your domain.
+
+What should we do first.
+
+What domain.
+
+Let's do Ali first Ali dash website dot DNS king.com.
+
+Right.
+
+Is that the website I think so obtaining a new website.
+
+Oh we forgot something very important guys here's the thing.
+
+We before you let's do this again before since to do an to do a certificate.
+
+What let's the sudo thing what the what the cert bot does is actually listening on port 80in order to
+
+communicate with the cert bot with the with a certificate.
+
+But since we are already listening to this, we have to kill the proxy, right?
+
+Because it's listening to it's listening to the port 80.
+
+So let's do it again.
+
+Right.
+
+And it's called a Ali Dash website.
+
+The DNS king.com.
+
+And we do that obtaining your certificate and cleaning up challenges.
+
+All that jazz and done guys.
+
+Done.
+
+That's it.
+
+Here's my private key and here's the public key.
+
+And there is magic that we have to do right.
+
+That we need to merge the public key and the private key in one key and one key.
+
+And we put that in in a proxy.
+
+And we're going to merge this guy using a command called Cat I think as I was called.
+
+Yeah I think it's called cat right.
+
+I'm going to cat this guy.
+
+With this guy.
+
+Right.
+
+And I'm going to t that.
+
+I think I have to do sudo as well.
+
+T is basically writing.
+
+I want to write this to users as I what's called users.
+
+Hussein Nasser and I the same folder and yeah let's call it Ali Pim right.
+
+Because that's my key now that's the certificate that the proxy will need to have in order to listen
+
+in order to serve through the server.
+
+Hello.
+
+Let's do that.
+
+And I'm done.
+
+We have one now.
+
+Okay.
+
+Let's do the rest of the two as well.
+
+Right.
+
+Very similar thing.
+
+Okay, so we just bought only let's do Jenny Dash website dot DNS king.com.
+
+Right Jenny this time Jenny let's do Jenny.
+
+Thank you Jenny.
+
+Now we do pseudo cat.
+
+We take this puppy.
+
+Paste.
+
+And then with this puppy.
+
+Paste.
+
+And then I want a t that sudo t that write it into users say author s and I and call it genie dot pen.
+
+Done.
+
+How about the third one?
+
+Let's do a mark.
+
+Zuckerberg.
+
+Let's do it.
+
+Mark dot website dot DNS King.
+
+That's a shady website I don't think anyone would click on.
+
+Oh my God, that's a shady website.
+
+All right.
+
+Done.
+
+Okay.
+
+The shady side is ready.
+
+Okay.
+
+Let's do.
+
+What is it, cat?
+
+I don't know Linux much guys.
+
+By the way, just FYI, I barely know the basics of things here.
+
+Okay, then you do sudo t.
+
+I've used windows all my life.
+
+Pretty much recently.
+
+The past three years.
+
+I started working with Linux, so.
+
+So I'm not.
+
+I know the Linux gurus are yelling at me, and there's pretty much 100 better ways of doing this, I
+
+know.
+
+Okay.
+
+All right.
+
+So who's this guy?
+
+Mark.
+
+Mark, pen.
+
+All right.
+
+We have all the keys, guys.
+
+So what we need to do next if I can type vim.
+
+Website dot config.
+
+And here's what I'm going to do.
+
+We're going to enable bind to 000 zero watt 443 guys we're binding on 443 right.
+
+Secure TLS.
+
+Hello.
+
+In order to do SNI with 443 it's very simple.
+
+Literally after 443 because that's what you're listening to.
+
+That's what tells me that you're doing TLS right.
+
+You do SSL right.
+
+Because I don't know why it's called TLS because it's just legacy stuff.
+
+Right.
+
+And then you start listing your certificate one by one after the other, right?
+
+You do SSL, SR, CRT, SRT.
+
+That's the Dodge Challenger SRT.
+
+All right.
+
+Hellcat.
+
+All right.
+
+That's users Hussein Nasr Xin'ai.
+
+And let's start with Ali okay.
+
+Dot p m and then space.
+
+And then you do the other SRT which is what.
+
+A user's.
+
+Hussein Nasser as Jenny.
+
+Jenny.
+
+Let's serve Jenny.
+
+And then foreign one CRT.
+
+What do we do as users?
+
+Hussein Nasser.
+
+It's an.
+
+And then finally marked Penn.
+
+And then finally we want to enable Http two as well right through which is an application layer protocol
+
+negotiation.
+
+Right.
+
+So in order to do that you literally just do a LPN space H2.
+
+And I want to also Http 1.1.
+
+Is that how you do it.
+
+No I think it's just slash dot 101.
+
+Right.
+
+That's it.
+
+You save and we try.
+
+Hopefully we get it from the server time proxy F website.
+
+All good.
+
+Looks like it's working.
+
+And we explained what what this error means.
+
+Actually it's just the the length of the bit length of the Diffie-Hellman parameters telling you that
+
+it's too low.
+
+Right.
+
+But our websites are shady anyway.
+
+Who cares?
+
+Nobody's getting hacked them.
+
+All right, let's test this driver, guys.
+
+All right, let's do this.
+
+Ali, go!
+
+Oh my God, we are secure.
+
+Babes, we are secure.
+
+Ali website is legit.
+
+And not only legit, it's also TLS 1.3 babes.
+
+Because that's.
+
+That's how we roll, babes.
+
+Look at that.
+
+Look at that.
+
+That's actually TLS 1.3.
+
+How about that?
+
+It is public.
+
+Guys.
+
+This website is public.
+
+Ali.
+
+Website about Jenny.
+
+Jenny.
+
+That's not.
+
+My name is Jenny from the block.
+
+Look at that.
+
+Jenny from the block is selling donuts.
+
+Babes.
+
+Look at that.
+
+Jenny, go!
+
+Jenny.
+
+About Mark.
+
+Mark brothel.
+
+Hey, Mark.
+
+Website is up for grabs.
+
+Look at that, guys.
+
+All TLS 1.3.
+
+All right, guys, that was the an.
+
+Let's go back to the slides and complete this video.
+
+All right guys.
+
+So we have done the demo guys.
+
+Isn't that cool right.
+
+Wasn't that cool ish right.
+
+So is this thing perfect?
+
+No guys, that's the problem.
+
+It's an AI does.
+
+Here's the problem with this.
+
+An AI.
+
+It sends the hostname in clear text.
+
+Why is it clear?
+
+Hussein, you said it's part of the TLS.
+
+Yes, it's part of client.
+
+Hello.
+
+Hello?
+
+Hello is not encrypted yet.
+
+Because the client hello is the first attempt to request encryption.
+
+All right, so we don't have encryption there.
+
+Right.
+
+So any extension there is probably not encrypted.
+
+That includes the Ocsp online certificate status protocol request for stapling.
+
+You know, to to make sure the certificate is valid or not.
+
+All of that is not encrypted.
+
+So.
+
+If you're paranoid of privacy, right?
+
+Governments, your government still can see which domains you go to, right?
+
+So all these nasty domains that you go to, they see them.
+
+It's clear DNS is unencrypted.
+
+Well, until someone figured out or not.
+
+Right.
+
+But until now DNS is not encrypted okay.
+
+If you use Firefox by the way, you can really you can really be in a tank, dude.
+
+Firefox is badass, right?
+
+You can just do aboutconfig.
+
+Oh my God.
+
+You can enable Esni.
+
+You can enable Doge.
+
+You can enable so much cool stuff with Firefox.
+
+It's a beast of a browser.
+
+I don't know if you can do those chrome, Chrome just kind of give you out of the box.
+
+I might be wrong though.
+
+Right, yeah.
+
+So what's the solution for SNI?
+
+There is no privacy.
+
+Right?
+
+We talked about that.
+
+No privacy at all.
+
+Right.
+
+Because they can see the domains.
+
+They cannot see what you're searching for.
+
+Right.
+
+If you're Google, they cannot see what you're searching for.
+
+But they they know you're going to Google, right.
+
+Maybe.
+
+And they can block you if they want to.
+
+Right.
+
+With with with this and I, they can look at the client.
+
+Hello.
+
+And look at that.
+
+It says hey you're doing that right.
+
+SNP is the new proposal to encrypt SNP.
+
+Right?
+
+The client.
+
+Hello.
+
+Union client.
+
+Hello.
+
+We want to encrypt that portion that says hey server.
+
+Hello sub I want this host by the way.
+
+It's encrypted right.
+
+And the way Cloudflare really figured this out with Apple and other people.
+
+I'm sorry I don't remember their names right now.
+
+I'm going to add them post video.
+
+Right.
+
+But the way they figured it out, the encrypted SNP is actually because think about it, you know what
+
+do you encrypt this with?
+
+You don't have anything right.
+
+What do you encrypt this with.
+
+You cannot encrypt it with anything.
+
+You just started about to start the session for God's sake.
+
+You don't have nothing.
+
+Okay, but here's what they say.
+
+They say, okay, what do people do before TLS?
+
+So like, well before TLS, I established the TCP connection.
+
+Well, what do you do before TCP connection?
+
+Well, I need the IP address.
+
+Right.
+
+And I need the port.
+
+I have the port.
+
+It's port 443.
+
+But what do you do.
+
+You need the IP address.
+
+How do you get the IP address.
+
+Right.
+
+Well the user doesn't give it to you.
+
+You give you give you the domain.
+
+So you do a query on something this thing called DNS domain name server.
+
+And you ask for the IP address and you get the IP address.
+
+And from the IP address you connect this TCP TCP connection.
+
+And then after you establish a TCP connection you do all that jazz right.
+
+Pretty cool stuff right.
+
+So they said Cloudflare said wait a second.
+
+We we are a DNS provider.
+
+What if we provided a record in the DNS with a public key encryption matching the domain right, and
+
+the user and the owner of the domain just puts that up, right.
+
+So the public key will have a matching private key.
+
+So when I want to go to Steve's brothel right I will make a query to the DNS.
+
+And then Steve's brothel will have a public IP address.
+
+And I can get the public IP of Steve's website.
+
+Right.
+
+And then I get that, and then I establish the TCP connection three sink and all that jazz.
+
+Right?
+
+Three way handshake.
+
+Got the TCP connection about the client.
+
+Hello.
+
+I got the public IP and public key of that domain.
+
+I will encrypt that SNI and I will send it across the client.
+
+Hello.
+
+So the server now knows obviously because now I'm using a new extension called Esni.
+
+Right.
+
+The server will receive okay this is an SNI.
+
+Oh this guy is smart.
+
+They they actually obtained it from a DNS record okay okay cool I think I can deal with it.
+
+I have the matching private key.
+
+It's an asymmetric encryption obviously.
+
+And we talked about encryption.
+
+Guys I'm going to reference it here.
+
+And then we're going to take the private key and lock it.
+
+Take that key.
+
+Oh this guy wants to go to Steve's brothel okay.
+
+All right.
+
+Once we got that and then Steve's a what happened to Steve?
+
+Yeah.
+
+Nothing.
+
+So we get that, and then.
+
+And then obviously everything happens.
+
+We surf back the certificate for Steve's brothel and all that jazz, right?
+
+Cool stuff, guys.
+
+Cool ish.
+
+But you got to think about that.
+
+Guys, this has to happen.
+
+The DNS request is a UDP connectionless thing to the server right.
+
+So it's unencrypted.
+
+So.
+
+The whole thing is moot if you don't encrypt DNS.
+
+And I'm going to make another video about Dodge and Dot, which is DNS over Https and DNS over TLS.
+
+And there's a lot of drama between people fighting over which people which thing to use.
+
+I'm leaning toward DNS over Https because we don't want to use custom port for things, and I don't
+
+care about you measuring DNS request.
+
+Who cares?
+
+It's a request, right?
+
+Nobody needs to monitor any traffic.
+
+But the on that I'm on that boat, obviously.
+
+Right.
+
+But yes, you have to encrypt the DNS and so does a lot of stuff to encrypt guys.
+
+Right.
+
+So all right summary.
+
+What did we discuss guys.
+
+Well we discussed what is SNI.
+
+This is server name indication during TLS.
+
+You tell me which host do you really want right.
+
+I'm going to give you the certificate of the host.
+
+And I'm going to do smart thing behind the scenes to to actually serve you content for that host.
+
+Right.
+
+So there's like three folders where the website are, I'm going to serve content from the right website
+
+folder.
+
+Right.
+
+So we showed how to set up a CNI with a proxy that was long.
+
+Right.
+
+We did that finally.
+
+And then finally we talked about the limitation of SNI and the invention.
+
+Beautiful invention of S.
+
+And I hope you enjoyed this video.
+
+Guys, I want to see you in the next one.
+
+You guys stay awesome.

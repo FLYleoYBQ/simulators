@@ -1,0 +1,275 @@
+We've now done some initial setup and now it's time to actually start writing out our services for this
+
+initial implementation.
+
+We're not going to worry too much about anything, microservices or anything like that.
+
+We're really just going to put together some very basic functionality for the posts in common service.
+
+So in other words, it's a very basic express JS code to manipulate or deal with some very basic resources.
+
+We're going to first begin with our post service.
+
+Whenever you start designing a service or putting it together, it really is worth the time to think
+
+very critically about exactly what you want your service to do.
+
+So in our case, we know that we want to create a post and list all posts, but let's get a little bit
+
+deeper technical detail here and really, truly understand what this thing needs to do.
+
+So here's my thought for the post service, I think that we need to have a single route that's going
+
+to be in charge of retrieving all the different posts that have ever been created.
+
+I think we also need one distinct route that is going be in charge of creating a brand new post.
+
+So we're going to have one route of posts.
+
+If we make a get request to it, we'll get all of our posts, we'll have another one of slash posts.
+
+If we make a post to it with somebody that has a title that is a string, we're going to create a new
+
+post.
+
+So that's what we're going to use as our guide for implementing our post service.
+
+So let's open up our code editor inside the Post Project Directory.
+
+Right now we're going to start to build out a very small express application that's going to implement
+
+these two routes.
+
+So back at my terminal, you'll notice I've redone my layout here.
+
+Just you can see these different terminal windows a little bit more easily.
+
+I'm going to find my post terminal window and open up my code editor inside there.
+
+And then once inside there, I'm going to do a initial file I'm going to make right away of index.
+
+JS So we're going to write out just about all the code for application inside this one single file.
+
+At the very top.
+
+We're going to get access to express we're going to create a new express application.
+
+We're going to set up those two different route handlers that we just discussed.
+
+It's all going to be some pretty straightforward express related stuff.
+
+Okay.
+
+So let's get to it.
+
+A little bit of typing here.
+
+So first off, we will require an express.
+
+I'll create a new app.
+
+And then I'm going to associate those two different routes with the app we just created.
+
+So we'll do an app, get to slash posts.
+
+And I'll put in my route handler.
+
+And then if we ever make a post request to slash posts and we'll put in rec and rez as well.
+
+Then at the bottom right away, I'm going to make sure that my express application listens on a very
+
+specific port.
+
+So I'm going to put in here app.
+
+Listen, we're going to have this first service listen on port 4000.
+
+And then inside that callback, I'll say console.log.
+
+Listening.
+
+On 4000.
+
+All right.
+
+Simple enough.
+
+Okay.
+
+So now let's start to implement these two different route handlers.
+
+I mentioned in passing just a moment ago in previous video that we're not going to worry about any database
+
+or anything like that with these different services.
+
+So we're going to store all these different resources in memory.
+
+The downside to this approach is that any time that we restart a service, we're going to lose all of
+
+our data.
+
+But that's totally okay for this initial little toy project that we're putting together.
+
+Right after I create my express application, I'm going to make a little object that's going to be in
+
+charge of storing all the different posts that get created.
+
+They'll say constants is an empty object like so.
+
+So this object is where we're going to store every post that we create.
+
+Now that we've got this kind of repository for all the different posts we're going to store, we can
+
+start to implement the first root handler right here that's going to retrieve all the different posts
+
+that have been created for easily and just say inside that root handler.
+
+Let's send all of our posts.
+
+And now if anyone makes a get request to slash posts, we're going to send back all the posts that have
+
+been created.
+
+The next thing we have to do is make sure that we implement the ability to create a new post.
+
+So we have to add in some implementation for the post request handler to slash posts.
+
+Remember that we probably want to eventually have some ID associated with every post that gets created.
+
+Right now we don't really have any ability to create a ID of any sort, so let's add in a little bit
+
+of code to randomly generate an ID whenever someone makes a post request to post right here with the
+
+intent to create a post, we're going to randomly generate an ID, assign it to the object that the
+
+user just sent to us and then store that entire thing.
+
+That's a little bit confusing for me to say.
+
+So let me just show you exactly what we're going to do at the very top of the file.
+
+I'm going to add in an additional required statement.
+
+I'm going to require in.
+
+Random bytes from the crypto package.
+
+We're going to use random bites right here to generate a new ID that we're going to assign to the post
+
+that the user is trying to create.
+
+So down inside the post request handler going to say const ID and we're going to generate our random
+
+ID right here and we'll do that by using the random bytes function.
+
+We'll say random bytes.
+
+I want four bytes of random data.
+
+So this is just to get a random string for us.
+
+That's all we're doing here.
+
+We'll say two string X, so that's going to give us a nice random looking ID.
+
+It looks something like that.
+
+It'll be actually hexadecimal so we won't have like KS in there, in H's and whatnot.
+
+But you get the idea.
+
+That's pretty much what we're going to have for our ID.
+
+So now the next thing we're going to do is take a look at the request that we just received from the
+
+user.
+
+Remember, we're making the assumption here that whenever a user makes a post request to this route,
+
+they're going to send along a body that has a title property inside of it.
+
+So we're going to pull out that title.
+
+We're going to generate that or take that randomly generated ID and then store them all together inside
+
+of our post object up here that we just created.
+
+So let's get access to the title that the user just sent to us will say Erect body.
+
+Well, then add in a new E at the ID that we just generated on our post object and I'll assign to that.
+
+The ID and the title.
+
+And then finally down here at the bottom after we add in that brand new post.
+
+Let's send back a response to the user to let them know that, hey, we have now created a new post
+
+for you.
+
+It's all good to go.
+
+I'll do a raise.
+
+I'm going to set a manual status here of 201.
+
+Which indicates we just created a resource.
+
+And then I'll send back posts at ID, which again is the post that we just created.
+
+All right.
+
+So this is looking pretty good.
+
+There's one last little thing we have to do.
+
+We need to make sure that we add in a body parser to make sure that whenever a user sends us some JSON
+
+data in the body, the request actually gets parsed.
+
+And so it actually shows up appropriately inside of a request handler.
+
+So just a little bit of administration work with Express JS at the very top of the file.
+
+I'm going to add in a required statement for body parser.
+
+And then right after we generate our app, we'll do an app use body parser, dot JSON like so.
+
+Okay.
+
+And that should be it.
+
+So the code that we have here should be good to go.
+
+It implements both of these different features or these routes that we just discussed.
+
+The last thing we should do is add in a script to our package JSON file to start this project up.
+
+We can then take a quick break and then do some testing this thing in the next video.
+
+So inside of my package JSON file.
+
+I'm going to find the script section.
+
+I'm going to remove the default script inside there.
+
+And I'll replace it with a start script that will run node on index.
+
+Like so.
+
+I'll save that.
+
+And then finally, I'm going to go back over to my terminal.
+
+I'll find my post terminal window and I'll do an RPM.
+
+Start inside there.
+
+And I should see something that says listing on 4000.
+
+Very good.
+
+Okay, so now that we've got this thing up and running, our first little service, quick pause right
+
+here, and we'll do a quick test of this thing in the next video just to make sure that it's working
+
+as expected.

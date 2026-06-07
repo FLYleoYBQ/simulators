@@ -1,0 +1,75 @@
+Throughout this course, we've been making use of images that have been created by other engineers.
+
+So, for example, we have used, say, the Hello World Image or Redis or Busy Box.
+
+These are all images that were created by other engineers.
+
+We download them onto our local machine and then created a container out of them.
+
+At this point, we're going to start to figure out how we can build our own custom images so that we
+
+can run our own applications inside of our own personalised containers.
+
+The process for making an image is somewhat straightforward.
+
+Like all things, you just have to learn a little bit of syntax.
+
+So here's what we're going to do to make our own image.
+
+We're going to create something called a Docker file.
+
+A darker file is essentially a plain text file that is going to have a couple of lines of configuration
+
+placed inside of it.
+
+This configuration is going to define how our container behaves, or more specifically, what different
+
+programs it's going to contain and what it does when it starts up as a container.
+
+Once we create that Docker file, we'll then pass it off to the Docker client, which you will recall
+
+is the Docker CLI that we've been using at our terminal.
+
+In turn, the Docker client will provide the file to the Docker server.
+
+The Docker server is what is doing the heavy lifting for us.
+
+It's going to take the Docker file, look at all the lines of configuration that we have inside of it,
+
+and then build a usable image that can then be used to start up a new container.
+
+Now that Docker file is where all the complexity is going to sit.
+
+And like I just said a moment ago, it's not really going to be the worst thing in the world.
+
+It's just about learning a couple of new commands, that's all.
+
+In fact, just about every Docker file that you and I are going to put together is almost always going
+
+to look the same.
+
+Inside of every Docker file, we're always going to specify a base image and we'll talk about what that
+
+means in just a moment.
+
+It's got it's going to be one of the first things we have to do.
+
+After that, we'll add in some additional configuration to run commands, to add in some dependencies
+
+or some more software, some more programs that we need to successfully create and execute our container.
+
+And then finally, we will specify a startup command for the image.
+
+So any time we take that image and create a container out of it, it will be the command that is executed
+
+to essentially boot up or start the container.
+
+It's the same command that we've been talking about around all of these images all along.
+
+So that's it.
+
+That's all we have to do to make our own image essentially just revolves around writing a Docker file.
+
+So let's take a quick pause right here.
+
+We'll come back the next section and get started working on our Docker file.

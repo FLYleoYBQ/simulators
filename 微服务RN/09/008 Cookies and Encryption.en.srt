@@ -1,0 +1,159 @@
+We've now established how we're going to handle all things authentication.
+
+So we're going to have a JSON web token as the actual authentication mechanism, and we're going to
+
+store or manage this JSON Web token through the use of cookies.
+
+All right.
+
+So with all that in mind, quick kind of summary diagram right here of what is going on during the sign
+
+up process, because that is still the thing that we are working on around our OTT service right now.
+
+So we've gone through everything inside of here.
+
+Or hashing, creating the user and storing them and considering the user to now be logged in.
+
+We're going to handle that by sending back a JSON web token in a cookie.
+
+So in other words, we need to send back a response that has a header of set cookie and that should
+
+have the JSON web token more or less inside there.
+
+So how are we going to actually handle cookies?
+
+We're not going to handle the manually.
+
+Instead, we're going to use a little helper library that we're going to use across all of our different
+
+services to read data out of this cookie.
+
+So let's take a look at the documentation for the cookie managing library we are going to use inside
+
+of a new browser tab.
+
+I'm going to go to KPMG's and then once there I will search for cookie session.
+
+All right.
+
+So here's the documentation for it.
+
+If you've never used cookie session before.
+
+Feel free to read through this thing really quickly.
+
+The nice thing about Cookie Session in particular is that it allows us to store a bunch of information
+
+inside the cookie itself.
+
+And that's one of the big things that's mentioned right here.
+
+Remember, that is a really big deal for us because as we had previously discussed back in our list
+
+of requirements, we had said that we did not want to have to have a requirement of a backing data store
+
+or something like that on our individual services.
+
+Cookie session is specifically designed to not have to rely upon a back end data store.
+
+And again, you can read the documentation right here that kind of expands on that just a little bit.
+
+Now, you might recall that one of the other issues we discussed or one of the other requirements we
+
+had said that we kind of didn't really want to use cookies because we want to have a solution that was
+
+easily understood between different languages.
+
+Cookies sometimes are a little bit challenging to handle across different languages, and the reason
+
+for that is that oftentimes you will see that the contents of a cookie will be encrypted in some way.
+
+So cookie session does handle or support encryption.
+
+We can use cookie session to encrypt the contents of a cookie.
+
+That can really get us into trouble because cookie session is going to use some very particular encryption
+
+algorithm to encrypt the cookie.
+
+If we go off to Ruby on Rails and we need to read the contents of that cookie now, we're going to need
+
+to make sure that Ruby on Rails can also support this encryption method as well.
+
+So is that going to be an issue here?
+
+Well, we're going to kind of circumvent this whole issue of having to worry about being easily understood
+
+between different languages.
+
+And really, this entire idea of encrypting the contents of a cookie.
+
+So let me show you a diagram.
+
+Okay.
+
+So we need to make sure that the contents of the cookie is easily understood between different languages.
+
+The reason that is a big problem most frequently is because we encrypt the data in the cookie.
+
+So again, as I just mentioned, cookie session might use some particular encryption algorithm that
+
+might not be easily supported by another language.
+
+So to get around that, you and I are simply going to not encrypt the cookie contents.
+
+Now, that might sound like a huge security issue.
+
+This essentially means that whatever information we store inside the cookie is going to be easily read
+
+by users and, in theory, malicious users.
+
+But that is really not a big deal for us.
+
+Remember, JSON web tokens are naturally tamper resistant.
+
+If a malicious user start to try to modify the information inside of a JSON web token, we are going
+
+to know right away, we're going to see that the JSON web token is invalid because a user tried to tamper
+
+with the data inside their.
+
+And that's really what we care about.
+
+We want to make sure that users are not able to modify the information stored inside this cookie.
+
+And Jason, what tokens are going to naturally prevent that from occurring?
+
+Now, if this entire idea of having information that is unencrypted is really scary to you in any way,
+
+I'm telling you right now that this is generally not a big cause for concern unless you are trying to
+
+store protected information inside of a JSON web token, which you should not be doing anyways, or
+
+inside of a cookie which you should not be doing anyways.
+
+If that's still a big deal to you, you can always just go ahead and encrypt the cookie contents.
+
+Feel free to do so.
+
+Not a big deal, but you just keep in mind, you kind of run the risk of going in trying to create another
+
+service in a different language and running into issues and trying to decrypt the information inside
+
+there.
+
+So again, just a little bit of a disclaimer.
+
+Okay.
+
+So cookie session is what we're going to use because I've been doing so much lecturing inside this video.
+
+I don't want to install this right away because sometimes people like to skip around inside of a video
+
+and I don't want you to skip the or skip over the installation guide.
+
+So another quick pause right here.
+
+Come back the next video.
+
+We're going to wire this thing up to our art service.

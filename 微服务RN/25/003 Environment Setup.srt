@@ -1,0 +1,452 @@
+In this video, we're going to do a little bit of environment setup.
+在本视频中，我们将进行一些环境设置。
+
+Once we set up our local machine to work with, TypeScript will then begin working on our first project.
+一旦我们设置好本地机器后，TypeScript 将开始处理我们的第一个项目。
+
+So let's get to it.
+那么让我们开始吧。
+
+The first thing we'll do is to install the TypeScript compiler.
+我们要做的第一件事是安装 TypeScript 编译器。
+
+To install it, we're going to use NPM.
+为了安装它，我们将使用 NPM。
+
+If you're here in this course, I'm going to assume that you've got a basic understanding of both Node
+如果您正在学习本课程，我将假设您对 Node 和 Node 都有基本的了解
+
+and PM.
+和下午。
+
+So I'm going to assume in particular that you've already got Node in NPM installed on your local system.
+因此，我将特别假设您已经在本地系统上安装了 NPM 中的 Node。
+
+If you don't, you'll want to do a quick Google search on how to install Node on your local machine.
+如果不这样做，您需要在 Google 上快速搜索一下如何在本地计算机上安装 Node。
+
+Again, I'm really assuming that you've got that knowledge ahead of time.
+再说一遍，我确实假设您已经提前掌握了这些知识。
+
+So we're going to use NPM to install TypeScript as a global module.
+因此，我们将使用 NPM 将 TypeScript 安装为全局模块。
+
+We're also going to install a second module called TS Node.
+我们还将安装第二个模块，称为 TS Node。
+
+To US, Node is a little command line tool that allows us to compile and execute TypeScript with one
+对于我们来说，Node 是一个小型命令行工具，允许我们使用一个命令来编译和执行 TypeScript
+
+command at our terminal.
+在我们的终端命令。
+
+We're going to use it in the first half of this course just for running some typescript very quickly
+我们将在本课程的前半部分使用它，只是为了快速运行一些打字稿
+
+without having to set up a full tooling installation kind of deal.
+无需进行完整的工具安装等处理。
+
+So let's get to it.
+那么让我们开始吧。
+
+I'm going to open up my terminal once over here.
+我将在这里打开我的终端。
+
+I'm going to run NPM, install DAG and I'll get TypeScript and TS Node like so.
+我将运行 NPM，安装 DAG，然后我将获得 TypeScript 和 TS Node，如下所示。
+
+All right.
+好吧。
+
+So that's going to take just a moment or two to install rather quickly.
+因此，只需一两分钟即可快速安装。
+
+Once it is installed, I can then make sure that it is successfully installed and then I can run the
+安装后，我可以确保它已成功安装，然后我可以运行
+
+compiler by running.
+编译器通过运行。
+
+Tsk.
+啧。
+
+Dash.
+冲刺。
+
+Dash help like so.
+像这样破折号帮助。
+
+So we installed a package called TypeScript.
+所以我们安装了一个名为 TypeScript 的包。
+
+It gives us access to a command called Tsk, which is short for, as you might guess, TypeScript compiler.
+它使我们能够访问名为 Tsk 的命令，正如您可能猜到的那样，它是 TypeScript 编译器的缩写。
+
+This is what we're going to use to actually compile our TypeScript code into plain JavaScript.
+这就是我们将用来将 TypeScript 代码实际编译为纯 JavaScript 的方法。
+
+So if I run this command, I should see a bunch of help messages up here on the screen.
+因此，如果我运行此命令，我应该在屏幕上看到一堆帮助消息。
+
+Like, so if you see any error, that means that your NPM installation probably has a little issue and
+就像，如果你看到任何错误，这意味着你的 NPM 安装可能有一个小问题，
+
+you'll need to do a little bit of troubleshooting.
+您需要进行一些故障排除。
+
+Okay.
+好的。
+
+So that's pretty much it for the actual typescript set up.
+这就是实际打字稿设置的全部内容。
+
+Now we're going to walk through a little additional setup here for setting up Visual Studio code.
+现在我们将在这里进行一些额外的设置来设置 Visual Studio 代码。
+
+Now, this is a code editor.
+现在，这是一个代码编辑器。
+
+If you've already got Visual Studio code installed.
+如果您已经安装了 Visual Studio 代码。
+
+I encourage you to still watch this video because I'm going to show you some settings that are important
+我鼓励您继续观看此视频，因为我将向您展示一些重要的设置
+
+for you to have.
+为你拥有。
+
+If you want to use another code editor inside this course, that's totally fine.
+如果您想在本课程中使用其他代码编辑器，那完全没问题。
+
+I've tried out many other code editors, and personally I think that Visual Studio code is one of the
+我尝试过许多其他代码编辑器，我个人认为 Visual Studio code 是其中之一
+
+best ones out there for working with TypeScript.
+使用 TypeScript 的最佳工具。
+
+So if you've never used it, I would recommend at least try it one time.
+因此，如果您从未使用过它，我建议您至少尝试一次。
+
+So I'm going to go through the installation process here really quickly.
+因此，我将在这里快速完成安装过程。
+
+Well, first, go to that link inside of a new browser tab and I'll find the green download button on
+好吧，首先，转到新浏览器选项卡中的该链接，我会在
+
+the left hand side.
+左手边。
+
+Once I download this zip file, I'll then open it up.
+下载此 zip 文件后，我将打开它。
+
+That's going to extract it.
+这将提取它。
+
+Here's the Visual Studio code application.
+这是 Visual Studio 代码应用程序。
+
+And if you're on Mac, all you have to do is drag and drop that into the applications folder.
+如果您使用的是 Mac，您只需将其拖放到应用程序文件夹中即可。
+
+If you're on Windows, you're going to instead see a little installer.
+如果您使用的是 Windows，您将看到一个小安装程序。
+
+All you have to do is go through the installation process.
+您所要做的就是完成安装过程。
+
+It's just a couple of clicks.
+只需点击几下即可。
+
+Now that we've got the code installed, we're going to do just a couple steps of configuration.
+现在我们已经安装了代码，我们只需执行几个配置步骤即可。
+
+So this is what we're going to go through.
+这就是我们将要经历的事情。
+
+I'm mostly showing you these configuration steps, just you understand the exact settings that I'm running
+我主要向您展示这些配置步骤，只是您了解我正在运行的确切设置
+
+locally.
+本地。
+
+Now, just to be clear, I just did a fresh installation of VS code, like I completely deleted my previous
+现在，需要澄清的是，我刚刚全新安装了 VS code，就像我完全删除了以前的一样
+
+installation.
+安装。
+
+So when I go through these settings, you're going to see a fresh installation being set up here.
+因此，当我完成这些设置时，您将看到此处正在设置全新的安装。
+
+So I don't have any previous setup whatsoever.
+所以我之前没有任何设置。
+
+All right.
+好吧。
+
+So let's get to it.
+那么让我们开始吧。
+
+The first thing I'm going to do is open up Visual Studio code.
+我要做的第一件事是打开 Visual Studio 代码。
+
+And it's going to take just a moment this first time that it boots up to actually open so it's going
+第一次启动需要一点时间才能真正打开，所以它会
+
+to let it do its thing.
+让它做它该做的事。
+
+All right.
+好吧。
+
+There we go.
+我们开始吧。
+
+All right.
+好吧。
+
+So once I've got Visual Studio code open, we're going to go through each of these different setup steps
+因此，一旦我打开 Visual Studio 代码，我们将完成每个不同的设置步骤
+
+right here.
+就在这里。
+
+So the first thing I'm going to do is set up code in my path variable.
+因此，我要做的第一件事是在路径变量中设置代码。
+
+And what this essentially does is allow me to launch my code editor from the terminal, which I'm going
+这本质上是允许我从终端启动我的代码编辑器，我要去
+
+to be doing quite a bit throughout this course.
+在整个课程中要做很多事情。
+
+So to do so, I'm going to go over to the editor and then I'll go up to view and then find command palette.
+为此，我将转到编辑器，然后查看并找到命令选项板。
+
+And then once here I'm going to search for add path, actually not add path.
+然后在这里我将搜索添加路径，实际上不是添加路径。
+
+I think it's install path.
+我认为这是安装路径。
+
+Yeah, there we go.
+是的，我们开始吧。
+
+So install a code command in path.
+因此在路径中安装一个代码命令。
+
+All we have to do is click that and that's pretty much it.
+我们所要做的就是单击它，仅此而已。
+
+We'll see a little notification down here.
+我们会在这里看到一条小通知。
+
+If I now flip on over to my terminal, I can open up a new window.
+如果我现在打开终端，我可以打开一个新窗口。
+
+Make sure you open up a new window.
+确保打开一个新窗口。
+
+If you try to run this command in an existing window, it's probably going to fail.
+如果您尝试在现有窗口中运行此命令，它可能会失败。
+
+And then once over here, you can open up your code editor in any directory by running code and then
+然后到这里，您可以通过运行代码在任何目录中打开代码编辑器，然后
+
+dot like.
+点状。
+
+So now as you'll see, it'll pop open my code editor right away.
+现在，正如您将看到的，它会立即弹出我的代码编辑器。
+
+All right.
+好吧。
+
+So let's keep going through these installation steps.
+那么让我们继续完成这些安装步骤。
+
+The other ones are going to be pretty quick.
+其他的会很快。
+
+So the next one is going to be to install the prettier extension.
+因此，下一步将是安装更漂亮的扩展。
+
+Prettier is a code formatter.
+Prettier 是一个代码格式化程序。
+
+It's going to take a look at your code every time you save a file and automatically format it in some
+每次您保存文件时，它都会查看您的代码并自动将其格式化为某种格式
+
+fixed fashion.
+固定时尚。
+
+So I usually use pretty or just have some very consistent looking code.
+所以我通常使用漂亮的或者只是有一些看起来非常一致的代码。
+
+Now I highly recommend you try it out as well.
+现在我强烈建议您也尝试一下。
+
+To install this extension.
+要安装此扩展。
+
+I'll go back over to my editor.
+我会回到我的编辑那里。
+
+I'll find a view.
+我会找到一个风景。
+
+Well, then look for extensions.
+好吧，然后寻找扩展。
+
+And then on the left hand side, I'll search for prettier.
+然后在左侧，我会搜索更漂亮的。
+
+And it's going to be the first one right here by SBN Pettersson.
+这将是 SBN Pettersson 的第一个。
+
+So I'll hit install.
+所以我会点击安装。
+
+And that's pretty much it.
+差不多就是这样了。
+
+Now we're going to do a little bit of configuration on Prettier.
+现在我们将对 Prettier 进行一些配置。
+
+We're going to make sure first that it formats every file when we save it.
+我们首先要确保在保存每个文件时它会对其进行格式化。
+
+So to do so, I'll go back over.
+为此，我会回去。
+
+I'm going to again go to my view menu.
+我将再次进入我的视图菜单。
+
+And then I'm going to look for excuse me not view.
+然后我要去寻找，对不起，不查看。
+
+I'm looking for preferences or code preferences settings.
+我正在寻找首选项或代码首选项设置。
+
+There it is.
+就在那里。
+
+And then once I've got the settings tab up right here, I'll do a search for format.
+然后，一旦我在这里找到了设置选项卡，我就会搜索格式。
+
+On Save.
+保存时。
+
+And I'll see a setting right here called format on Save.
+我会在这里看到一个名为“保存格式”的设置。
+
+So we just have to check that and that's pretty much it.
+所以我们只需要检查一下就可以了。
+
+Next up, I'm going to configure prettier to use single quotes.
+接下来，我将配置 prettier 以使用单引号。
+
+Now, this is entirely personal.
+现在，这完全是个人的。
+
+If you want to use double quotes, totally fine.
+如果你想使用双引号，完全没问题。
+
+You can use either single quotes or double quotes safely.
+您可以安全地使用单引号或双引号。
+
+With TypeScript, I just prefer single quotes.
+对于 TypeScript，我只是更喜欢单引号。
+
+So to set up prettier to format my code in that fashion, I'll go back over to my settings page.
+因此，为了设置更漂亮的方式以这种方式格式化我的代码，我将返回到我的设置页面。
+
+I'll look for single quotes.
+我会寻找单引号。
+
+And I'll scroll down just a little bit right here and I'll see a setting called prettier single quote
+我将在这里向下滚动一点，我会看到一个名为“更漂亮的单引号”的设置
+
+and check it.
+并检查它。
+
+All right.
+好吧。
+
+Next one is I'm going to make sure that I use two spaces for indentation as opposed to tabs.
+下一步是我将确保使用两个空格而不是制表符进行缩进。
+
+Again, this is very personal.
+再说一遍，这是非常个人化的。
+
+You can go either way.
+你可以选择任何一种方式。
+
+I personally like to use two spaces for indentation, so to do so, I'm going to delete the search term
+我个人喜欢使用两个空格进行缩进，因此为此，我将删除搜索词
+
+up here.
+在这里。
+
+And then scroll down on the default settings here just a little bit and I should see tab size right
+然后向下滚动一点这里的默认设置，我应该看到选项卡大小正确
+
+here.
+在这里。
+
+And let's change it to two like so.
+让我们将其更改为两个，如下所示。
+
+All right.
+好吧。
+
+So last thing I'm going to set my theme to be solar light.
+所以最后一件事我要把我的主题设置为太阳光。
+
+So that's just going to change the coloring of my editor a little bit.
+所以这只会稍微改变我编辑器的颜色。
+
+So to do so, I'm going to go back over once again, I'll look for theme.
+为此，我将再次返回，寻找主题。
+
+I'll find color theme right here.
+我会在这里找到颜色主题。
+
+Right now the default is dark and I'm going to change it to solar light instead.
+现在默认设置是黑暗的，我将把它改为太阳光。
+
+And that's it.
+就是这样。
+
+Okay.
+好的。
+
+Now, one last little thing I'm going to do here.
+现在，我要在这里做最后一件小事。
+
+I am going to hide this bar on the left hand side.
+我将把这个栏隐藏在左侧。
+
+I can find that setting by looking up activity bar.
+我可以通过查找活动栏找到该设置。
+
+So workbench activity bar visible and I'm just going to deselect that.
+因此工作台活动栏可见，我将取消选择它。
+
+So that little bar on the side goes away.
+这样旁边的小酒吧就消失了。
+
+All right, so that's it.
+好吧，就这样吧。
+
+That's all the configuration I do to my editor.
+这就是我对编辑器所做的所有配置。
+
+So if you went through these steps, you now have an editor that's set up identically to mine.
+因此，如果您完成了这些步骤，您现在就拥有了一个与我的设置相同的编辑器。
+
+So now that we've got everything set up for our local environment, let's take a quick pause right here,
+现在我们已经为本地环境设置好了一切，让我们在这里快速暂停一下，
+
+and we're going to start writing some code in the next video.
+我们将在下一个视频中开始编写一些代码。

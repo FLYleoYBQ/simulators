@@ -1,0 +1,209 @@
+We just discussed some of the different routes that we're going to add into our application.
+
+Before adding any of these routes, however, I want to fix up one or two small issues inside of our
+
+app.
+
+It turns out that when we last worked on our client app, we kind of left a little issue inside of here.
+
+And so I want to identify what that issue is and understand how to solve it.
+
+So we're going to first begin with a quick reminder on how next JS fetches data and provides it to our
+
+different components.
+
+So here's what is going to be going on inside of our application very shortly.
+
+We have the app component at the very top, and that is the underscore app file inside of our pages
+
+directory right here.
+
+Here's the app component.
+
+This component is responsible for rendering each of the different pages that we're going to create over
+
+time.
+
+So, for example, it's going to eventually display the landing page component within itself.
+
+Eventually the show ticket and show order and so on.
+
+Each of these child components are going to be displayed inside the app component because they are being
+
+provided to the app component as this component prop right here.
+
+So this component prop that is being displayed inside the app, that is the actual page that we are
+
+trying to show to the user.
+
+So the landing page, show tickets, sign in, sign up, whatever else.
+
+Now I want to walk through the process of how next jazz decides to show one of these components and
+
+how it fetches some data and provides that data to the component as well.
+
+So we're going to imagine for a second the entire flow that nex goes through whenever a user tries to
+
+navigate to the landing page component.
+
+So essentially our root route right here.
+
+Okay.
+
+So here's what's going to go on.
+
+First off, a user navigates to our route.
+
+Route.
+
+Essentially just forward slash.
+
+So because a user goes to that route, next JS is going to find the indexed JS file inside of the page's
+
+directory.
+
+And it's going to try to show the component that we are exporting from this file.
+
+In this case, it is the landing page component.
+
+So next is going to decide to show that landing page component.
+
+Once it decides to do so, it's then going to call the app components, get initial props function.
+
+So that is the initial prop function that we define inside of the app component file.
+
+The goal of this function is to fetch some data that is required to show the app component to the user.
+
+Now by default next is only going to call the app components, get initial props.
+
+It is not going to call the landing pages.
+
+Landing page components get initial props function.
+
+It would normally call that function if we had not implemented the app component.
+
+But you and I implemented the app component so that we could have some consistent layouts or essentially
+
+make sure that every page had that header at the top of the screen.
+
+So usually if we did not define the app component with the landing pages component, get initial function
+
+would be called, but in this case it is not going to be called.
+
+So next we'll call the app components get initial props.
+
+Function inside of there we are fetching a little bit of data in this case, we are trying to make requests
+
+to find who the current user is.
+
+We are doing that inside the app component.
+
+But here it is right here.
+
+That's where we fetch the current user and we make that request so that we can eventually take the current
+
+user and provide it to the header component so we can decide what set of buttons to show inside of it.
+
+In addition to fetching a little bit of data, you and I are also manually invoking the landing pages,
+
+get initial prompts function as well as that occurs inside the app component right here.
+
+We first checked to make sure that this child component that we were trying to display has a get initial
+
+function.
+
+And if it does, we call it.
+
+We then assigned the results of that initial function to page props and then return it.
+
+Those page props eventually show up inside of our app component and we pass them down into that child
+
+component as a prop.
+
+That is how we are eventually calling it initial props right here and making sure that the result of
+
+that gets provided to the landing page component.
+
+The very last step next is going to render the app component.
+
+It's going to provide all the data that was returned from the app components, get initial props function
+
+and the child component that we're trying to show on the screen, which in this case is the landing
+
+page.
+
+Then the app component will display the landing page and at the same time pass down all the data that
+
+was fetched by the landing pages.
+
+Get initial props function.
+
+Okay.
+
+So let's just a little reminder on what is going on behind the scenes now that we got that reminder
+
+out of the way.
+
+I want to show you a little issue that we left inside of our application when we last worked on it.
+
+Back inside my browser, I'm going to navigate to our application at ticketing dev.
+
+Now, remember, if you come here and you get a big security warning, you can bypass that warning in
+
+Chrome by writing out anywhere inside of the browser window itself.
+
+It's like the actual app window.
+
+This is unsafe.
+
+You're not going to write that into the console.
+
+You're just going to type it directly onto the screen.
+
+And that will bypass the security warning.
+
+And once you get the page loaded up, try going to the root root.
+
+And then once you're here, go to your network request log with your all the requests that have been
+
+made and click on the logo on the top left.
+
+As soon as you do that, you'll see that we are making two separate requests to fetch the current user.
+
+So why is that?
+
+Well, it is all because we have one request inside of our landing pages.
+
+Get initial props to fetch the current user.
+
+And we are doing the exact same thing inside of the app.
+
+Components get initial props function right there.
+
+We are making a request to fetch the current user as well.
+
+So the whole point here is that whenever we show a page, we are calling the app components, get initial
+
+props and the individual pages get initial props as well.
+
+And right now, both those functions are both attempting to fetch the current user.
+
+So we're going to fix this up.
+
+We're going to make sure that we only fetch the current user one time and that the app component, the
+
+app component is going to be the component that still fetches the current user.
+
+We're going to make sure that the app component passes down wherever the current user is into the current
+
+page or the child component that we are trying to show to the user.
+
+All right.
+
+So a lot of talking, a lot of reminders, a lot of lecturing in this video.
+
+So let's take a quick pause right here.
+
+Make this quick little fix in the next video.
+
+And we're going to also fix one other very quick little issue as well.

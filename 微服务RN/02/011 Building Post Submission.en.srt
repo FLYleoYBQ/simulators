@@ -1,0 +1,343 @@
+Let's continue working on some of these different components.
+
+Next thing we're going to work on is our post create component.
+
+So again, that's in charge of the content at the very top.
+
+All we have to do is show a very simple form.
+
+Whenever a user submits a form, we're going to take that title and use it as the title for a new blog
+
+post.
+
+I'm going to flip back over to my editor.
+
+Inside of my CRC directory.
+
+I'll make a new file.
+
+Bald post creator DOJ's.
+
+Inside of here right away.
+
+We'll import react from React.
+
+And I'll create an export, a functional component.
+
+Inside of here.
+
+I'm going to return a div.
+
+Inside of that dip, we're going to add in a pretty good amount of markup.
+
+So a little bit of typing here, a couple of different elements we need to add in.
+
+First off, I'm going to put in a form.
+
+Inside the form I'm going to put in a div that the class name of form group.
+
+The reason for that class name is just a little bit of styling that we're going to add in to make sure
+
+that this application is not hideous to look at.
+
+Inside of that div, we'll do a label.
+
+That says title.
+
+I'll put in an input with the class name of form dash control.
+
+And then after the div.
+
+So make sure you've got the closing div right there.
+
+Right after it.
+
+I'll put in a button with the class name of BTN.
+
+BTN primary.
+
+Let me close my sidebar here.
+
+And I'll give the button some text like Submit.
+
+Let's save this and then make sure that we can display it inside of our app JS file or the app component.
+
+So we'll change back over to the app component that we created just a moment ago.
+
+At the very top.
+
+I'll import those to create from those create.
+
+And then inside the div, I'm going to remove that text right there.
+
+I'm going to give this thing a little header.
+
+I'll put in h one.
+
+It says create post, just like we saw inside of our mockup and also the post create component.
+
+All right, I'm going to save this.
+
+Flipped back over.
+
+And I should get something like this right here.
+
+Well, like I said, this doesn't look too great.
+
+It would be nice to have just a tiny bit of styling here.
+
+You'll notice we added in a couple of different class names.
+
+So we're going to make use of bootstrap just to make this thing look a little bit better.
+
+Let's very quickly hook up bootstrap to our application, just the CSS side of it, so that our application
+
+is not totally hideous.
+
+To add in bootstrap to our project, I'll open up a new browser tab and navigate to get bootstrap.
+
+Once here I'll find the download link.
+
+And then we're not going to actually download bootstrap, we're going to instead just link to the CDN.
+
+So if we scroll down a little bit, we'll see bootstrap on.
+
+AP the link and script tags you see right here.
+
+I'll then flip back over to my editor.
+
+Inside my public directory, I'll find the indexed HTML file.
+
+And then anywhere inside of the head element, we're going to paste in those two tags that we just copied.
+
+You'll notice that one of the tags that we just copied was a script tag that has all the JavaScript
+
+code associated with the Bootstrap project.
+
+We don't actually want any of that JavaScript code.
+
+We just want the styling from Bootstrap.
+
+So I'm going to delete the script tag that was just copied in.
+
+It's going to delete that script tag entirely, and I'm just left with the link.
+
+Or bootstrap CNN.com.
+
+Now we should be able to save this file.
+
+I'll once again confirm that I've got just that link tag for bootstrap added in.
+
+I'm going to close this file.
+
+I'll then go back over to my browser and just confirm that.
+
+Yep.
+
+Everything looks good.
+
+Much better than what we had before.
+
+Last quick change I'm going to make here.
+
+I'm going to wrap that div inside of our app component are going to give that div class name of container,
+
+which is just going to constrain the edges here on the left and right hand sides.
+
+So if I flip back over, find my app component.
+
+Here's that dip I was talking about.
+
+I'll give it a class name.
+
+Of container save that.
+
+Look back over and there we go.
+
+We've now got a little bit better kind of gutter on the left and right hand sides.
+
+Okay.
+
+Well, this looks pretty reasonable, but let's keep going on our post create component.
+
+So we've got that component put together, but it doesn't have any functionality tied to it just yet.
+
+Let's open up the post create component.
+
+Once again, we're going to add in an event handler to watch for any time a user types into that input.
+
+And then eventually any time a user clicks on that submit button and tries to actually submit the form
+
+and that occurs, we're going to make a post request over to.
+
+Not our common service, but our post service.
+
+So we're going to make a post request over to the post endpoint at our post service and attempt to create
+
+a new blog post with a given title.
+
+Let's do that right away.
+
+Inside of my post create component you're supposed to create right here.
+
+At the very top.
+
+I'm going to add in some imports.
+
+First, I'm going to get the U.S state book from React.
+
+I'll get Axios from Axios to make our actual request.
+
+Then inside the component itself, I'm going to declare a new piece of state.
+
+Using the you hook so we'll say const title and set title.
+
+As you state, we'll initialize that to be an empty string.
+
+And we'll make sure that we use that title property and the setter along with our input element right
+
+here to make sure that we've just got that reference to the title of the blog post.
+
+So we're trying to create.
+
+So I'm going to assign this things value to come from title.
+
+And I'll add on an on change event handler as well.
+
+Make sure that we say any time an event occurs, which I'll abbreviate simply as E.
+
+We will want to call a set title.
+
+With E.
+
+Target value.
+
+And I'll save this so you can see that whole line.
+
+So this is just a little bit of classic two way property.
+
+Bonnie right here.
+
+Now we got that put together.
+
+We are tracking the value of that input inside this title variable.
+
+So now we can add on an event listener to the form itself and watch for a submission event.
+
+And of course, any time that occurs, we'll make that actual post request over to that API.
+
+So on the form element, I'll add in on submit.
+
+Any sign that submit occurs will run a little function that we're going to define inside of here called.
+
+Nothing too fancy.
+
+We're just going to call it on Summit.
+
+So let's define a summit function.
+
+Like so and so.
+
+Once again, this function is going to execute anytime user submits that form.
+
+We'll make sure that we prevent the default action that occurs whenever a user submits a form in a browser.
+
+By default, the browser is going to try to submit that form itself.
+
+That's not what we want.
+
+So we receive that event object and call prevent default on it.
+
+So then inside of here, right after that, that's where we can start to make our request to our Post
+
+Micro Service.
+
+We probably want to use the async, await syntax inside this function rather than dealing with promises
+
+or callbacks or anything like that.
+
+So I'm going to mark this function as being async.
+
+And inside of here we can make our actual request.
+
+So I will do a weight Axios post.
+
+We're going to make a post request to our post service and remember our post service if we go back over
+
+to our terminal very quickly.
+
+This middle terminal window right here is where I'm running my post service.
+
+Remember, it is running on port 4000.
+
+So we need to make sure that we make a request to a port for 1000 in particular.
+
+So we're going to make a request to HTTP, colon, slash, slash, local host colon.
+
+4000 posts.
+
+And as a second argument, will put in the body of our request.
+
+So we want to send along a title.
+
+And the reason for that, remember, we designed our whole API to receive a body that has a title that
+
+is some kind of string.
+
+This looks pretty good.
+
+Now, the last thing we probably want to do here after we create a post, this is just a very small
+
+little UX sort of thing.
+
+After we create a post, we probably want to blank out the title or reset the title back to an empty
+
+string.
+
+And the reason for that is to just make sure that if we after we click submit right there, if it is
+
+successful, I just want to empty out that input, which is essentially going to be a sign that, hey,
+
+the request was just issued successfully.
+
+So I'm going to put inside of here a set title.
+
+Of empty string.
+
+All right, so that should be it.
+
+Let's save this.
+
+I'm going to flip back over before I attempt to test this thing out.
+
+I'm going to open up my development console inside my browser because I can tell you right now we are
+
+going to get an error when we run this code from a very, very small thing that we're going to fix up
+
+in just a moment.
+
+So I'm just going make sure I've got my console open.
+
+Go to my network tab.
+
+I'll put in some random title, hit submit.
+
+And there we go.
+
+We got a little air right here.
+
+So this is an error that not super relevant to microservices, but it's probably going to come up just
+
+about like every time you work on microservices, depending on how everything ends up getting set up.
+
+So I just want you to see this error really quickly, just to have this in our mind.
+
+This is a very classic web development error that you run into all the darn time.
+
+It's, of course, request error.
+
+So let's take a pause right here.
+
+We'll come back the next video, do a quick review on what a course request error is, and then fix
+
+up this error and make sure that we can actually create a post inside of our app.

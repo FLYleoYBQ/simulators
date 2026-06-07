@@ -1,0 +1,191 @@
+Now that we've seen some notes on how we handle communication with microservices, it's time to actually
+
+start writing some code.
+
+So in this video we're going to take a look at a mockup of the application we're going to build to better
+
+understand these asynchronous communication patterns.
+
+If we look at the mockup, just a couple of quick notes.
+
+First off, the goal of this application is to really just get a taste of microservices architecture.
+
+We're going to work on a much larger, more comprehensive project later on inside the course.
+
+This first project is really just meant to get your feet wet and just kind of expose you to some of
+
+these critical issues.
+
+We're also going to have a goal inside this project of building as much as possible from scratch.
+
+So we're going to build out every last service by hand.
+
+We're going to build out the event broker by hand.
+
+We're going to build out as much as we can by hand just to get a really good idea of what is going on.
+
+Because of that, because we're building this stuff from scratch.
+
+I would not recommend using this project as a template for future microservices projects.
+
+And the reason for that is that usually we're going to use a lot of packages to implement a lot of this
+
+stuff as opposed to doing it by hand.
+
+So on real projects, you're going to want to use some packages as opposed to these kind of manual implementations
+
+that we're going to do.
+
+Again, we're going to work on a very large project later on that's going to be a very serious professional
+
+grade project.
+
+So you are going to see how to use those other packages and whatnot.
+
+Okay, so enough of that.
+
+What are we going to build?
+
+So we're going to make a very simple little application that's all about making posts, kind of like
+
+blog posts or something similar and allowing users to comment on them.
+
+So when a user first comes to our application, we're going to show a form like this where a user can
+
+create some kind of post.
+
+We're going to say that our posts only have titles.
+
+There's not going to be any kind of body or anything like that.
+
+So a user might type inside of here my post and then hit submit.
+
+Once they do so, we're then going to display the post they just created down here at the bottom of
+
+the screen.
+
+That would be the post that was just created.
+
+We'll show the title of the post, will show the number of comments that was associated with it.
+
+And we'll also have a little form right here to add some comments to that individual post.
+
+So, for example, I might type inside of here, I'm a comment and then click on Submit.
+
+And if I did so I should see this post counter right here or the comment counter incremented by one.
+
+And I should also see the comment listed out right underneath the actual title.
+
+And then, of course, we can add in as many posts as we want, so we could go back up here to the top,
+
+put in post number to hit submit, and then we should see both number two down here, up here.
+
+And of course we should be able to add in comments like I'm a comment to that one as well.
+
+Get submit and see that comment up here, right there.
+
+So in total, this application is pretty straightforward, but I think that you're going to be kind
+
+of surprised at the level of complexity that we're going to encounter, even for this very simple and
+
+straightforward application.
+
+All right.
+
+So now that we've got an idea of what we're going to build, let's start to break this thing down and
+
+consider some of the different technical aspects of it.
+
+So the first thing that we need to think about is what services we are going to create for this part
+
+of the course and for a little bit going on into the future.
+
+Right now, we're going to say that for every different, unique resource that we have inside of our
+
+application, we're going to create a separate service.
+
+So in our application, I would say that we have two different types of resources.
+
+We have posts which are these things we're creating down here, the big blue boxes, and then we have
+
+comments, which are the things right here.
+
+It's the bullet points that are tied to individual posts.
+
+So in total we really have two different resources.
+
+So we're going to think about creating two different services.
+
+We're going to have a post service that is in charge of storing all the different posts we have and
+
+retrieving them, giving them back to us.
+
+And we'll have a comment service that is going to be in charge of handling content creation and listing
+
+all the different comments out.
+
+So we start to think about these different services.
+
+The first thing we want to really do is really picture the different goals or responsibility of each
+
+service.
+
+So like I just said, with a post service, we probably want the ability to create a post and to list
+
+all posts and for comments.
+
+We probably want the ability to create a comment and list all the comments.
+
+Now, there's already some hidden complexity inside of here.
+
+The post service is going to be pretty straightforward, but if you really start to think about this
+
+and really drill down the comments, service is going to probably be a little bit more challenging than
+
+you might think at first glance.
+
+The reason for that is that the comment service, whenever we create a comment, we're going to really
+
+be tying a comment to a post.
+
+So there's going to kind of be a dependency of sort between creating a comment and having some knowledge
+
+of what posts exist.
+
+So we're going to have to apply one of those asynchronous or synchronous communication patterns that
+
+we just discussed to make sure that users can only create comments that are tied to a very specific
+
+post.
+
+In addition, whenever we try to list out some comments, we probably don't want to just get all the
+
+comments that exist in the universe.
+
+Instead, we probably want to somehow retrieve just comments that are associated with some very particular
+
+post.
+
+So in other words, if we retrieve the top ten most popular posts inside of our application, for example,
+
+we probably only want to get comments tied to those specific top ten posts.
+
+So even though I say right here, list all comments, well, once again, there's probably going to
+
+be some kind of dependency inside of here where the comments that we're retrieving need to somehow be
+
+tied to the actual post that we're retrieving as well.
+
+If none of that makes sense right now, that's totally fine.
+
+All I mean to say is that this application is going to be a little bit deceptively challenging, even
+
+though it looks like it's really simple and straightforward in nature.
+
+Okay.
+
+So now that we've got an idea of what we're going to build and it's clear that we're going to run into
+
+some challenges along the way.
+
+Quick pause right here and we'll start to write some code in the next video.

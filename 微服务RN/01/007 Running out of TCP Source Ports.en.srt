@@ -1,0 +1,615 @@
+You know, guys, I always believed that bugs are what makes our experience as software engineers.
+
+It is the encounter.
+
+And finally the, you know, getting over the hump of bugs and fixing the bug or addressing it because
+
+you don't always fix bugs, you just work around it sometimes and fix it and automatically it got fixed
+
+by itself.
+
+Because bugs sometimes are exposed because other things, it has no related with the thing that the
+
+bug is exposed to.
+
+You know, if you if you if you code it for a long time, you will know what I'm saying.
+
+But essentially in this video, I want to talk about a very interesting bug that I never ran into before
+
+that I ran in the past few months, actually, and I thought it'd make a very good podcast.
+
+And to give you an idea what really happens when you run out of this randomly assigned ephemeral source
+
+ports in your TCP connections.
+
+Because I never run out of those there.
+
+Yeah, there are 65,000 ish, but man, you can run onto it.
+
+If you wrote inefficient code, which in that particular case I did.
+
+Let's jump into it.
+
+Welcome to the backend engineering show with your host, Hussein Nasser.
+
+And to explain this bug, I wanted to kind of visualize the simple system.
+
+You know, I simplified it just for the sake of this video, but essentially it's a it's a web server
+
+and there is a message broker, and there's other pieces of the, of the system that is irrelevant here.
+
+But these are the two pieces that are critical here.
+
+So the web server that accepts connection from clients directly, this is the public, uh, web server
+
+that accepts connections.
+
+So clients, browsers, calls, anything that connects to the web server and the web server submits
+
+jobs, submits messages, all sorts of things to the message queue.
+
+And there's there's these will get processed by further downstream services, you know.
+
+Or will it will be there for certain metadata information.
+
+Okay.
+
+So here's what happened.
+
+What what happened is after a few commits, something got committed to the repo.
+
+And what we noticed is the the system works fine.
+
+Requests are being processed very nicely, very fast with no problem at all.
+
+You make a request to the web server, you get a response.
+
+Very nice.
+
+But after a few thousand requests and there is no particular number right after a few thousand requests.
+
+The web server will stop responding altogether.
+
+It was just a nope.
+
+I'm done.
+
+What will happen is the client will give up, so you'll give a client timeout.
+
+And if you have a proxy which made the problem a little bit worse is the proxy will timeout and we'll
+
+get a proxy timeout thinking that, oh there is some things happening on the server that is timing out.
+
+So which kind of diluted the problem a little bit.
+
+So essentially what's happened is if you talk to the web server directly and make a request after that
+
+threshold few thousand requests, your request will just keep processing forever.
+
+Sometimes you'll get a response after like three few minutes, but then after that they'll just die.
+
+And and you will try it again.
+
+It will work.
+
+After that it will just go down again.
+
+So what was So that's the behavior of the book.
+
+I, I usually like not to go directly to the because if I go to the repo, I see the comments, I see,
+
+I can I can tell what went wrong.
+
+But that's to me that's the last thing I do.
+
+Because first I need to investigate the problem.
+
+And I have a whole course of how to troubleshoot backend application.
+
+Check it out.
+
+Go to performance.
+
+Hossein nasr.com uh to learn more about it without even if you even if you don't have the source code,
+
+you can you can technically learn about a system by just, you know, do a black box testing, as they
+
+say from the just looking at what is the behavior of this as a box and how is it communicating to each
+
+other.
+
+So so what I did is I went to the web server, okay.
+
+The web server in this particular case was a different machine than the message broker.
+
+So I went to the web server and it just says all right netstat.
+
+Give me all your connections.
+
+And I noticed a flood of connections which is unusual.
+
+You shouldn't have this many connections outgoing from the web server to the message broker.
+
+You need one right.
+
+And the message broker I used in this particular case we used is uh supports uh multiplexing, i.e.
+
+you can send multiple requests concurrently on the same connection.
+
+Right.
+
+So in this particular case, which means that you can use one connection for pretty much every request,
+
+right.
+
+You can you can go crazy.
+
+You don't need another connection.
+
+So you should see one, maybe two in case of an overloaded system.
+
+Right.
+
+But we've been seeing 10,000.
+
+20,000, right.
+
+And that didn't look right.
+
+And if the system goes down, it goes to up to 20,000 connections.
+
+And so that's the alarm.
+
+But but why would that be the problem?
+
+That's the second question.
+
+All right.
+
+You have a lot of connections.
+
+So what.
+
+So we know the problem.
+
+And I looked at that.
+
+And I know that even the install that caused it.
+
+But now why is the question always this curiosity in mind.
+
+It's like a little bit annoying when when people works with me it's like oh no, no, no, we know what
+
+the problem is.
+
+Just just revert it.
+
+No, no, no, I want to understand, you know, it's just that's that's just, uh, that's just my
+
+nature.
+
+Yeah.
+
+It could be annoying sometimes because it slows down the process.
+
+Because once, once you understand.
+
+But but then.
+
+So.
+
+All right.
+
+So what we are making a lot of connections that should not stop the web server from responding, right?
+
+So here's what happened.
+
+We essentially, long story short, we ran out of the ephemeral ports in that machine.
+
+So what does that mean?
+
+So this requires a little bit of understanding of how TCP works.
+
+You see, when you can establish a connection between a client and a server, the you are essentially
+
+connecting to a well-known IP address and a well-known port.
+
+That is often, if you're secure, like an Https 443 and the IP address is also fixed.
+
+And after you do a DNS, you get you get a load of IP addresses.
+
+If you have, you know, uh, redundancy.
+
+But then eventually you only pick one.
+
+So then you pick that and you connect.
+
+So you know the port.
+
+So you know the source, uh, the destination IP.
+
+The destination port.
+
+But you know the source port.
+
+Sorry.
+
+The source IP.
+
+That's your IP address.
+
+And let's ignore Nat for for simplicity here.
+
+So the source IP is known but the only one variant is the source port.
+
+And this is the kernel's job to assign a random source port so that it completes the four tuples the
+
+four entries.
+
+I always get confused with the word tuple.
+
+Okay.
+
+So these four entries.
+
+So that the fourth thing port.
+
+So it will assign random from I think it's the even the terminal port has a range right.
+
+Let me look it up actually so I can give you that uh ephemeral port range.
+
+So yeah, I'm seeing here from 32,768 up until 60,999, because we're talking about, uh, IPv4 here.
+
+The port is 32 bit.
+
+Right.
+
+So that's 65,000.
+
+So you have a range of 30,000 which kind of lines up with whatever I'm seeing when it gets to the 20,000,
+
+25,000 where we start seeing the problem.
+
+So eventually in this particular case the web server IP address is known fixed.
+
+The destination IP address is known.
+
+That's the message queue right?
+
+IP address.
+
+The destination port is known.
+
+That's the port of the listener on the message queue.
+
+Right.
+
+And the source port is basically ephemeral that is generated.
+
+So you get only what based on these knowing that these two are fixed right.
+
+The source IP is fixed, the destination IP is fixed, the destination port is fixed.
+
+You get only, you get only 20,000 ish 25,000 ports.
+
+That means you get 25,000 Connection from here to here.
+
+You might say it's it's low.
+
+It's not low number.
+
+It's enough for what you need.
+
+Because remember this is while fixing the the host to the client.
+
+In this case the web server is the client and the destination.
+
+The back end is the message queue.
+
+Right.
+
+And these are fixed.
+
+So what is happening is eventually we discovered that every request incorrectly, every request from
+
+the client, which also has a connection by the way.
+
+But this is this is not a problem.
+
+Right.
+
+The client to the web server is not a problem.
+
+You might say why?
+
+Well, the destination is known the web server.
+
+The destination IP is known.
+
+The destination port is known, the web server port 80 or 443.
+
+But the clients change.
+
+You don't have one client establishing 100,000 connections.
+
+Know you have 100,000 clients establishing a connection each.
+
+So that's you can go crazy with that number, right?
+
+So the IP address, the IP address change in this particular case, the source port.
+
+Of course for each source IP address you get all these.
+
+Again the 20,000 or 30,000 whatever source IP address.
+
+Right.
+
+And these ranges by the way, if you look up at this table I'll put it on the screen.
+
+Uh it's filled.
+
+It's different for windows.
+
+Different for Linux, different for other, you know, other uh kernels.
+
+So what was happening?
+
+The problem is clients were connecting, clients were sending requests.
+
+And then for every request, the web server was supposed to look up a backend connection and establish
+
+this connection to the back end, which is the message queue if is not established, if there is an
+
+existing connection, write whatever you want to write to the message queue.
+
+Write.
+
+Sometimes you need the message queue.
+
+Sometimes some requests don't need it at all.
+
+Right?
+
+It's this problem.
+
+The bug was in the web server.
+
+And specifically this logic that connects to this message queue incorrectly.
+
+We were for every request, we're creating a new connection regardless every request.
+
+Create new connection.
+
+Send a request, create a connection, send for every request.
+
+We were creating a new connection.
+
+So we were leaving all these connections just idle, right?
+
+So you might say, okay, idles where there is a timeout in the TCP, so they eventually die and that's
+
+what will happen, right?
+
+They will eventually these connections will die.
+
+But what makes things worse is there was custom client logic I mean client.
+
+Here is the web server that essentially kept intentionally kept the connections alive by using something
+
+like WebSockets.
+
+It's not really a WebSocket.
+
+It's good.
+
+Have you heard of ping pong?
+
+Uh, protocol and WebSocket.
+
+It's a it's a it's an application layer seven uh, keep alive mechanism, not the TCP keep alive.
+
+Higher than that.
+
+Not the kernel keeping the connection alive.
+
+It's the application sending essentially nothing.
+
+Right.
+
+Just just to tell the client.
+
+Hey, I'm still using it.
+
+I'm still here.
+
+I'm still here.
+
+I'm still here.
+
+So it's just chatter.
+
+Essentially.
+
+Just ping pong.
+
+Ping pong.
+
+Right.
+
+So that kept the problems.
+
+Well because we're now maintaining all this.
+
+So that added a little bit of an overhead to maintain all these connections that we don't really need
+
+to.
+
+Second we were keeping those connections and they take in resources.
+
+And eventually once we reach that threshold ephemeral port, new requests.
+
+What will happen is our new request.
+
+Remember this.
+
+These are got to be careful with that synchronous request.
+
+Now the client.
+
+I don't care about the client.
+
+The client is asynchronous.
+
+The web server received this request is synchronous, i.e. it is blocking the request.
+
+It's making the request the back end request to the message queue, while the request blocked until
+
+it received a response from the message queue.
+
+It will unblock the request and it will send the response right.
+
+It's stuck at this stage where there's air.
+
+All right.
+
+I cannot respond to this guy until I get something from my message queue.
+
+But guess what?
+
+We were stuck in essentially the kernel.
+
+We couldn't even create a connection.
+
+So the web server got berserk, and eventually other apps started to break because other apps needs
+
+to connect to the to that machine for some reason or another.
+
+And that also broke something that consumed some of the ephemeral ports.
+
+And it becomes very interesting.
+
+Right.
+
+So yeah, you don't have much, to be honest, to run out of that ephemeral port.
+
+So after I, we identified that problem, we saw that, okay, fair enough.
+
+Here's the bug we're in.
+
+Instead of actually looking out for existing connections, we're always creating a new one.
+
+Uh, we fixed that.
+
+All is good.
+
+Happy, happy, happy.
+
+We have back to one beautiful connection.
+
+So one resource can give you so much.
+
+You can go so far with one connection.
+
+So beautiful indeed.
+
+Very, very beautiful.
+
+So I then started looking up like, is this really a problem people run into?
+
+Because it seems like an easy thing to run into and fair enough.
+
+Cloudflare has a nice blog about it and running out of ephemeral ports.
+
+Things can get really wrong, you know, if that started to happen.
+
+And I think the the, the biggest problem that you're going to start having is.
+
+If you are, if you're not on the same machine.
+
+No.
+
+If you are on the same machine, you're going to see it even worse, because what was happening is the
+
+the source IP to the let's say you're connected to localhost.
+
+Let's ignore IPv6 for for a second.
+
+Say only IPv4.
+
+Right.
+
+So 127001 you're connecting to port 80 locally.
+
+Right.
+
+And then the source port is also on 12770001.
+
+Right.
+
+So you're connecting locally.
+
+You have a loopback connections for one reason or another.
+
+You're using the tcp IP.
+
+I always say try to shift away from that.
+
+You can't always do that.
+
+Like you can use IPV IPC for that.
+
+But sometimes you can't do that, especially if you want to use side proxies right where you where you
+
+want to.
+
+Containers having the same loopback.
+
+And they want to connect to each other to enable essentially sidecar proxying to work.
+
+Right.
+
+You need to this capability TCP IP to do that.
+
+So then um, you can essentially also run off your ephemeral loopback ports as long as the fixed the
+
+source, the destination port, the destination IP is fixed.
+
+You.
+
+And of course the source IP is fixed.
+
+You have this 20,000 limit 30,000 limit whatever the kernel allows it.
+
+Right.
+
+But then but then what if I connect to another port completely different 121 like Wright, 22 is or
+
+2121 is FTP 22, right?
+
+I want to connect to that.
+
+You can technically reuse those ephemeral ports because those are different.
+
+Now it's a different tuple, but some kernels don't even allow that because it's sometimes break applications.
+
+Because the uniqueness of source ports, they are treated as just unique by itself, not they.
+
+Some applications don't take the portable.
+
+They take the two tuples, which is of course not a good idea, but it sometimes break applications.
+
+So even some kernels just don't allow you to reuse ports, even across destination ports, if that makes
+
+sense.
+
+Which makes the problem, uh, even more interesting.
+
+So I'll reference that blog for you guys to to read.
+
+But yeah, that's what I want to talk about today.
+
+So yeah, I thought, I thought this was an interesting, uh, bug that I'll share with you guys.
+
+See you in the next one.
+
+Goodbye.

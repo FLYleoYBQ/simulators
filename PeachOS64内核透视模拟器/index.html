@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手搓 OS 内核源码透视物理模拟器 · PeachOS 64 位</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🍑 手搓 OS 内核源码透视模拟器 · PeachOS 64 位</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-prereq">📚 前置知识</button>
+            <button class="btn" id="btn-topics">📋 知识总览</button>
+            <button class="btn" id="btn-map">🗺️ 知识图谱</button>
+            <button class="btn" id="btn-buildlab">🏗️ 建造工坊</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+        </div>
+    </header>
+
+    <!-- 模块标签 - 与 data.js 中 KNOWLEDGE_DATA 的键一一对应 -->
+    <nav class="module-tabs">
+        <button class="tab active" data-mod="boot">🥾 引导与 long mode 之路</button>
+        <button class="tab" data-mod="longmode">🧬 进入 64 位长模式</button>
+        <button class="tab" data-mod="gdt">🧱 64 位 GDT 与段</button>
+        <button class="tab" data-mod="idt">⚡ 中断系统</button>
+        <button class="tab" data-mod="memory">🧠 内存管理</button>
+        <button class="tab" data-mod="graphics">🖼️ 图形子系统</button>
+        <button class="tab" data-mod="disk">💽 磁盘与 GPT 分区</button>
+        <button class="tab" data-mod="fs">💾 文件系统</button>
+        <button class="tab" data-mod="task">⚙️ 任务与进程</button>
+        <button class="tab" data-mod="syscall">📞 系统调用与用户态</button>
+        <button class="tab" data-mod="userland">🧩 ELF64 加载与用户程序</button>
+        <button class="tab" data-mod="extras">🛠️ 容器·键盘·收尾</button>
+    </nav>
+
+    <main id="main-content"></main>
+
+    <!-- 说明面板（固定右侧） -->
+    <aside class="explanation-panel">
+        <div class="exp-header">
+            <span>📝 模拟说明</span>
+            <button class="btn-sm" id="clear-exp">清空</button>
+        </div>
+        <div class="exp-log" id="exp-log">
+            <div class="exp-item info">
+                <span class="exp-time">--:--:--</span>
+                <span class="exp-text">欢迎！选择知识点开始模拟，参考代码面板会显示真实 64 位源码定位。</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 日志终端 -->
+    <footer class="terminal">
+        <div class="term-header">
+            <span class="dots"><i class="red"></i><i class="yellow"></i><i class="green"></i></span>
+            <span>系统日志</span>
+            <button class="btn-sm" id="clear-term">清空</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+    </footer>
+
+    <!-- 弹窗容器 -->
+    <div id="modals">
+        <div class="modal" id="prereq-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📚 前置知识</h2><button class="close">×</button></div>
+                <div class="modal-body" id="prereq-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="topics-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📋 知识点总览</h2><button class="close">×</button></div>
+                <div class="modal-body" id="topics-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="map-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🗺️ 知识图谱</h2>
+                    <div style="display:flex;gap:6px">
+                        <button class="map-tab active" data-tab="story">📖 故事串讲</button>
+                        <button class="map-tab" data-tab="overview">📐 整体架构</button>
+                        <button class="map-tab" data-tab="journey">⏱️ 学习路线</button>
+                        <button class="map-tab" data-tab="layers">📚 对照表</button>
+                        <button class="map-tab" data-tab="decision">🧭 选型决策</button>
+                        <button class="map-tab" data-tab="practice">💼 实战清单</button>
+                        <button class="close">×</button>
+                    </div>
+                </div>
+                <div class="modal-body" id="map-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>1. 选择模块</strong>：点击顶部标签切换十二大模块</p>
+                    <p><strong>2. 选择知识点</strong>：点击知识点按钮选择内容</p>
+                    <p><strong>3. 启动模拟</strong>：点「🚀 启动模拟」观看内核机制动画，右侧累积说明同步讲解</p>
+                    <p><strong>4. 源码透视</strong>：参考代码面板顶部显示「📂 真实 64 位源码路径 · 第 N-M 行」，动画每步联动高亮对应代码行</p>
+                    <p><strong>5. 前置知识 / 知识总览 / 知识图谱</strong>：顶部按钮打开对应面板</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="mini-sim-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2 id="mini-sim-title">小模拟器</h2><button class="close">×</button></div>
+                <div class="modal-body" id="mini-sim-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="buildlab-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🏗️ 建造工坊 · 亲手从零搓出一套 PeachOS 64 位内核</h2>
+                    <button class="close">×</button>
+                </div>
+                <div class="modal-body" id="buildlab-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="utils.js"></script>
+    <!-- 公共助手必须先于各分模块加载 -->
+    <script src="simulators-common.js"></script>
+    <!-- 12 个分模块模拟器文件，分批实现，便于维护 -->
+    <script src="simulators-1-boot.js"></script>
+    <script src="simulators-2-longmode.js"></script>
+    <script src="simulators-3-gdt.js"></script>
+    <script src="simulators-4-idt.js"></script>
+    <script src="simulators-5-memory.js"></script>
+    <script src="simulators-6-graphics.js"></script>
+    <script src="simulators-7-disk.js"></script>
+    <script src="simulators-8-fs.js"></script>
+    <script src="simulators-9-task.js"></script>
+    <script src="simulators-10-syscall.js"></script>
+    <script src="simulators-11-userland.js"></script>
+    <script src="simulators-12-extras.js"></script>
+    <script src="minisim.js"></script>
+    <script src="knowledgemap.js"></script>
+    <!-- 建造工坊：亲手从零搓出一套 64 位 OS 内核（十阶段流水线），需在 codes/code-buildlab.js 之后 -->
+    <script src="codes/code-buildlab.js"></script>
+    <script src="buildlab.js"></script>
+    <!-- 参考源码数据（按模块分文件，内容摘自真实 PeachOS 64 位源码） -->
+    <script src="codes/code-1-boot.js"></script>
+    <script src="codes/code-2-longmode.js"></script>
+    <script src="codes/code-3-gdt.js"></script>
+    <script src="codes/code-4-idt.js"></script>
+    <script src="codes/code-5-memory.js"></script>
+    <script src="codes/code-6-graphics.js"></script>
+    <script src="codes/code-7-disk.js"></script>
+    <script src="codes/code-8-fs.js"></script>
+    <script src="codes/code-9-task.js"></script>
+    <script src="codes/code-10-syscall.js"></script>
+    <script src="codes/code-11-userland.js"></script>
+    <script src="codes/code-12-extras.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

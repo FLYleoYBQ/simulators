@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后端工程知识全景物理模拟器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>后端工程知识全景物理模拟器</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-prereq">📚 前置知识</button>
+            <button class="btn" id="btn-topics">📋 知识总览</button>
+            <button class="btn" id="btn-map">🗺️ 知识图谱</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+        </div>
+    </header>
+
+    <nav class="module-tabs">
+        <button class="tab active" data-mod="comm">📡 通信模式</button>
+        <button class="tab" data-mod="proto">🔌 协议栈</button>
+        <button class="tab" data-mod="sec">🔒 安全</button>
+        <button class="tab" data-mod="https">🌐 HTTPS组合</button>
+        <button class="tab" data-mod="exec">⚡ 执行模式</button>
+        <button class="tab" data-mod="proxy">🔀 代理</button>
+        <button class="tab" data-mod="arch">🏗️ 架构</button>
+        <button class="tab" data-mod="lb">⚖️ 负载均衡</button>
+        <button class="tab" data-mod="cases">💡 实战案例</button>
+        <button class="tab" data-mod="kernel">🐧 内核安全</button>
+        <button class="tab" data-mod="fullstack">🚀 全栈实战</button>
+    </nav>
+
+    <main id="main-content">
+        <!-- 内容由JS动态渲染 -->
+    </main>
+
+    <!-- 说明面板（固定右侧） -->
+    <aside class="explanation-panel">
+        <div class="exp-header">
+            <span>� 模拟说明</span>
+            <button class="btn-sm" id="clear-exp">清空</button>
+        </div>
+        <div class="exp-log" id="exp-log">
+            <div class="exp-item info">
+                <span class="exp-time">--:--:--</span>
+                <span class="exp-text">欢迎！选择知识点开始模拟，说明将在此累积显示。</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 日志终端 -->
+    <footer class="terminal">
+        <div class="term-header">
+            <span class="dots"><i class="red"></i><i class="yellow"></i><i class="green"></i></span>
+            <span>系统日志</span>
+            <button class="btn-sm" id="clear-term">清空</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+    </footer>
+
+    <!-- 弹窗容器 -->
+    <div id="modals">
+        <!-- 前置知识弹窗 -->
+        <div class="modal" id="prereq-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📚 前置知识</h2><button class="close">×</button></div>
+                <div class="modal-body" id="prereq-content"></div>
+            </div>
+        </div>
+        <!-- 知识总览弹窗 -->
+        <div class="modal" id="topics-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📋 知识点总览</h2><button class="close">×</button></div>
+                <div class="modal-body" id="topics-content"></div>
+            </div>
+        </div>
+        <!-- 知识图谱弹窗（全屏） -->
+        <div class="modal" id="map-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🗺️ 后端工程知识图谱 - 串联与实战</h2>
+                    <div style="display:flex;gap:6px">
+                        <button class="map-tab active" data-tab="story">📖 故事串讲</button>
+                        <button class="map-tab" data-tab="overview">📐 整体架构</button>
+                        <button class="map-tab" data-tab="journey">⏱️ 请求时序</button>
+                        <button class="map-tab" data-tab="layers">📚 分层对照</button>
+                        <button class="map-tab" data-tab="decision">🧭 选型决策</button>
+                        <button class="map-tab" data-tab="practice">💼 实战清单</button>
+                        <button class="close">×</button>
+                    </div>
+                </div>
+                <div class="modal-body" id="map-content"></div>
+            </div>
+        </div>
+
+        <!-- 帮助弹窗 -->
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>1. 选择模块</strong>：点击顶部标签切换不同知识模块</p>
+                    <p><strong>2. 选择知识点</strong>：点击知识点按钮选择具体内容</p>
+                    <p><strong>3. 调整参数</strong>：使用滑块调整模拟参数</p>
+                    <p><strong>4. 启动模拟</strong>：观察可视化动画和右侧累积说明</p>
+                    <p><strong>5. 查看前置知识</strong>：点击"前置知识"了解相关概念</p>
+                </div>
+            </div>
+        </div>
+        <!-- 小模拟器弹窗 -->
+        <div class="modal" id="mini-sim-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2 id="mini-sim-title">小模拟器</h2><button class="close">×</button></div>
+                <div class="modal-body" id="mini-sim-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入模块化JS -->
+    <script src="data.js"></script>
+    <script src="utils.js"></script>
+    <!-- 公共助手（Simulators 容器 + codeHL 代码联动高亮）必须先于各分模块加载 -->
+    <script src="simulators-common.js"></script>
+    <!-- 10 个分模块模拟器文件（按 index 标签顺序拆分，便于维护与并行编辑） -->
+    <script src="simulators-1-comm.js"></script>
+    <script src="simulators-2-proto.js"></script>
+    <script src="simulators-3-sec.js"></script>
+    <script src="simulators-4-https.js"></script>
+    <script src="simulators-5-exec.js"></script>
+    <script src="simulators-6-proxy.js"></script>
+    <script src="simulators-7-arch.js"></script>
+    <script src="simulators-8-lb.js"></script>
+    <script src="simulators-9-cases.js"></script>
+    <script src="simulators-10-kernel.js"></script>
+    <script src="simulators-11-fullstack.js"></script>
+    <script src="minisim.js"></script>
+    <script src="knowledgemap.js"></script>
+    <!-- 参考代码 / 配置数据（按模块分文件，便于维护与并行编辑；须在 app.js 之前） -->
+    <script src="codes/code-comm.js"></script>
+    <script src="codes/code-proto.js"></script>
+    <script src="codes/code-sec.js"></script>
+    <script src="codes/code-https.js"></script>
+    <script src="codes/code-exec.js"></script>
+    <script src="codes/code-proxy.js"></script>
+    <script src="codes/code-arch.js"></script>
+    <script src="codes/code-lb.js"></script>
+    <script src="codes/code-cases.js"></script>
+    <script src="codes/code-kernel.js"></script>
+    <script src="codes/code-fullstack.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

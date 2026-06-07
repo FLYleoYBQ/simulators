@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理模拟器交互式全景工作台 | Physics Simulators Portal</title>
+    <meta name="description" content="探索软件架构、内核透视、全栈开发及数据结构的交互式物理动力学模拟器合集。">
+    <!-- 引入 Outfit 与 Inter 现代字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-hover-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-emerald: #10b981;
+            --accent-orange: #f97316;
+            --glow-color-1: rgba(59, 130, 246, 0.15);
+            --glow-color-2: rgba(168, 85, 247, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 柔和彩色光晕背景动画 */
+        .ambient-glows {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.6;
+            animation: float 25s infinite alternate ease-in-out;
+        }
+
+        .blob-1 {
+            width: 50vw;
+            height: 50vw;
+            background: var(--glow-color-1);
+            top: -10vw;
+            left: -10vw;
+        }
+
+        .blob-2 {
+            width: 45vw;
+            height: 45vw;
+            background: var(--glow-color-2);
+            bottom: -10vw;
+            right: -10vw;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            width: 35vw;
+            height: 35vw;
+            background: rgba(236, 72, 153, 0.08);
+            top: 30vh;
+            left: 45vw;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(5%, 8%) scale(1.1); }
+            100% { transform: translate(-3%, -5%) scale(0.9); }
+        }
+
+        /* 主页面布局容器 */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 80px 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部标题区域 */
+        header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-pill span {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 10px var(--accent-emerald);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            max-width: 680px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* 卡片网格布局 */
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 28px;
+        }
+
+        /* 玻璃卡片 */
+        .sim-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .sim-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .sim-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--card-hover-border);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5),
+                        0 0 40px -10px var(--hover-glow, rgba(99, 102, 241, 0.15));
+        }
+
+        .sim-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 图标框 */
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            transition: transform 0.4s ease;
+        }
+
+        .sim-card:hover .icon-box {
+            transform: scale(1.1) rotate(4deg);
+        }
+
+        /* 标签 */
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--badge-color, var(--text-secondary));
+        }
+
+        /* 卡片内容 */
+        .card-body {
+            margin-bottom: 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 12px;
+            transition: color 0.3s ease;
+        }
+
+        .sim-card:hover .card-title {
+            color: var(--hover-text, #fff);
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* 核心标签包 */
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+        }
+
+        /* 卡片页脚 */
+        .card-footer {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--hover-text, var(--accent-blue));
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s ease;
+        }
+
+        .card-footer svg {
+            margin-left: 6px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sim-card:hover .card-footer svg {
+            transform: translateX(6px);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 50px 16px;
+            }
+            header {
+                margin-bottom: 50px;
+            }
+            .simulator-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        /* 页面底部 */
+        footer {
+            text-align: center;
+            margin-top: 100px;
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 动态背景光晕 -->
+    <div class="ambient-glows">
+        <div class="glow-blob blob-1"></div>
+        <div class="glow-blob blob-2"></div>
+        <div class="glow-blob blob-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- 头部区域 -->
+        <header>
+            <div class="brand-pill">
+                <span></span>物理视界全景站
+            </div>
+            <h1>Interactive Simulators Hub</h1>
+            <p class="subtitle">探索软件架构设计、操作系统内核、全栈开发及数据结构的交互式物理动力学模拟器合集。</p>
+        </header>
+
+        <!-- 模拟器网格 -->
+        <main class="simulator-grid">
+
+            <!-- Card 1: Agent架构 -->
+            <a href="./Agent架构全景模拟器/index.html" class="sim-card" style="--hover-glow: rgba(59, 130, 246, 0.2); --hover-text: #60a5fa; --badge-color: #3b82f6;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 0-5 5v3a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5z"/><path d="M12 14v8"/><path d="M8 18h8"/><path d="M5 12h2"/><path d="M17 12h2"/></svg>
+                    </div>
+                    <span class="badge">智能代理</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">Agent 架构全景模拟器</h2>
+                    <p class="card-desc">深度解构单 Agent 决策循环、Multi-Agent 协同与 MCP 协议的运行内幕。</p>
+                    <div class="tech-tags">
+                        <span class="tag">LLM Agent</span>
+                        <span class="tag">Multi-Agent</span>
+                        <span class="tag">MCP 协议</span>
+                        <span class="tag">交互决策</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #60a5fa;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 2: Go全栈电商 -->
+            <a href="./Go全栈电商模拟器/index.html" class="sim-card" style="--hover-glow: rgba(6, 182, 212, 0.2); --hover-text: #22d3ee; --badge-color: #06b6d4;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(6, 182, 212, 0.1); border-color: rgba(6, 182, 212, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    </div>
+                    <span class="badge">Go 全栈</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">Go 全栈电商模拟器</h2>
+                    <p class="card-desc">全景模拟从零构建高并发 Go 后端、Stripe 支付、订阅体系与管理后台。</p>
+                    <div class="tech-tags">
+                        <span class="tag">Go Basics</span>
+                        <span class="tag">Stripe 支付</span>
+                        <span class="tag">Gorm</span>
+                        <span class="tag">微服务</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #22d3ee;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 3: Next全栈框架 -->
+            <a href="./Next全栈框架模拟器/index.html" class="sim-card" style="--hover-glow: rgba(168, 85, 247, 0.2); --hover-text: #c084fc; --badge-color: #a855f7;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(168, 85, 247, 0.1); border-color: rgba(168, 85, 247, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12A10 10 0 1 1 12 2c2.4 0 4.7.8 6.5 2.3l-2.7 2.7A6 6 0 1 0 12 18c2.1 0 3.9-1.1 4.9-2.8l2.7 2.7c-1.8 2.4-4.7 4.1-7.6 4.1z"/></svg>
+                    </div>
+                    <span class="badge">Next.js全栈</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">Next 全栈框架模拟器</h2>
+                    <p class="card-desc">直观探索 React Server Components、三级缓存机制与 App Router 全栈数据流。</p>
+                    <div class="tech-tags">
+                        <span class="tag">App Router</span>
+                        <span class="tag">RSC & Actions</span>
+                        <span class="tag">Prerender</span>
+                        <span class="tag">API & DB</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #c084fc;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 4: PeachOS64内核 -->
+            <a href="./PeachOS64内核透视模拟器/index.html" class="sim-card" style="--hover-glow: rgba(244, 63, 94, 0.2); --hover-text: #fb7185; --badge-color: #f43f5e;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M20 9h3"/><path d="M20 15h3"/><path d="M1 9h3"/><path d="M1 15h3"/></svg>
+                    </div>
+                    <span class="badge">OS 内核 64位</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">PeachOS64 内核模拟器</h2>
+                    <p class="card-desc">64 位现代操作系统内核的运行级沙盒，直观透视多任务与现代内存管理设计。</p>
+                    <div class="tech-tags">
+                        <span class="tag">64-bit OS</span>
+                        <span class="tag">多任务调度</span>
+                        <span class="tag">页表映射</span>
+                        <span class="tag">透视面板</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #fb7185;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 5: PeachOS内核 -->
+            <a href="./PeachOS内核透视模拟器/index.html" class="sim-card" style="--hover-glow: rgba(236, 72, 153, 0.2); --hover-text: #f472b6; --badge-color: #ec4899;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(236, 72, 153, 0.1); border-color: rgba(236, 72, 153, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M21 12H3"/><path d="M12 3v18"/></svg>
+                    </div>
+                    <span class="badge">OS 内核 32位</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">PeachOS 内核透视模拟器</h2>
+                    <p class="card-desc">32 位微型操作系统开发模拟器，全面剖析中断、特权级划分与底层硬件交互。</p>
+                    <div class="tech-tags">
+                        <span class="tag">32-bit Kernel</span>
+                        <span class="tag">硬件中断</span>
+                        <span class="tag">GDT/IDT</span>
+                        <span class="tag">特权级切换</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #f472b6;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 6: 后端工程 -->
+            <a href="./后端工程知识全景物理模拟器/index.html" class="sim-card" style="--hover-glow: rgba(249, 115, 22, 0.2); --hover-text: #fb923c; --badge-color: #f97316;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(249, 115, 22, 0.1); border-color: rgba(249, 115, 22, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"/></svg>
+                    </div>
+                    <span class="badge">后端架构</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">后端工程物理模拟器</h2>
+                    <p class="card-desc">直观物理呈现高并发、大流量下的消息队列积压与分布式缓存雪崩物理模型。</p>
+                    <div class="tech-tags">
+                        <span class="tag">Redis/MQ</span>
+                        <span class="tag">高并发流量</span>
+                        <span class="tag">缓存穿透/击穿</span>
+                        <span class="tag">性能优化</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #fb923c;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 7: 微服务RN -->
+            <a href="./微服务RN/index.html" class="sim-card" style="--hover-glow: rgba(16, 185, 129, 0.2); --hover-text: #34d399; --badge-color: #10b981;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                    </div>
+                    <span class="badge">微服务 & 移动端</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">微服务 RN 模拟器</h2>
+                    <p class="card-desc">全面展示微服务分布式架构设计与 React Native 跨平台应用数据流整合物理链路。</p>
+                    <div class="tech-tags">
+                        <span class="tag">React Native</span>
+                        <span class="tag">Spring Cloud</span>
+                        <span class="tag">分布式链路</span>
+                        <span class="tag">多终端交互</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #34d399;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 8: 数据结构与算法 -->
+            <a href="./数据结构与算法全景物理模拟器/index.html" class="sim-card" style="--hover-glow: rgba(14, 165, 233, 0.2); --hover-text: #38bdf8; --badge-color: #0ea5e9;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(14, 165, 233, 0.1); border-color: rgba(14, 165, 233, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"/><path d="M6 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"/><path d="M12 8V4"/><path d="M12 20v-4"/><path d="M12 12h.01"/></svg>
+                    </div>
+                    <span class="badge">算法物理化</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">数据结构与算法模拟器</h2>
+                    <p class="card-desc">让枯燥的红黑树、图的搜索与经典排序算法化身为直观可视的物理动力学交互模型。</p>
+                    <div class="tech-tags">
+                        <span class="tag">红黑树</span>
+                        <span class="tag">图论算法</span>
+                        <span class="tag">动态排序</span>
+                        <span class="tag">算法动画</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #38bdf8;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 9: 架构设计工作台 -->
+            <a href="./架构设计实战工作台/index.html" class="sim-card" style="--hover-glow: rgba(99, 102, 241, 0.2); --hover-text: #818cf8; --badge-color: #6366f1;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    </div>
+                    <span class="badge">高可用工作台</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">架构设计实战工作台</h2>
+                    <p class="card-desc">工业级高可用系统演练场，动态模拟与配置限流熔断、负载均衡与容灾切换。</p>
+                    <div class="tech-tags">
+                        <span class="tag">限流熔断</span>
+                        <span class="tag">负载均衡</span>
+                        <span class="tag">容灾切换</span>
+                        <span class="tag">动态参数</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #818cf8;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+            <!-- Card 10: 软件架构 -->
+            <a href="./软件架构与系统设计物理模拟器/index.html" class="sim-card" style="--hover-glow: rgba(239, 68, 68, 0.2); --hover-text: #f87171; --badge-color: #ef4444;">
+                <div class="card-header">
+                    <div class="icon-box" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <span class="badge">系统设计</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">软件架构与设计模拟器</h2>
+                    <p class="card-desc">多维物理透视解耦重构、经典设计模式、多层架构与系统演化生命周期机制。</p>
+                    <div class="tech-tags">
+                        <span class="tag">设计模式</span>
+                        <span class="tag">解耦与重构</span>
+                        <span class="tag">架构演进</span>
+                        <span class="tag">多维视界</span>
+                    </div>
+                </div>
+                <div class="card-footer" style="color: #f87171;">
+                    进入模拟器
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12l4-4-4-4"/></svg>
+                </div>
+            </a>
+
+        </main>
+    </div>
+
+    <footer>
+        &copy; 2026 yufeileo5-creator. All simulators are physical-engine powered simulations.
+    </footer>
+
+</body>
+</html>

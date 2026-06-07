@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>软件架构与系统设计物理模拟器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>软件架构与系统设计物理模拟器</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-prereq">📚 前置知识</button>
+            <button class="btn" id="btn-topics">📋 知识总览</button>
+            <button class="btn" id="btn-map">🗺️ 知识图谱</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+        </div>
+    </header>
+
+    <nav class="module-tabs">
+        <button class="tab active" data-mod="intro">🏗️ 架构基础</button>
+        <button class="tab" data-mod="quality">📊 质量属性</button>
+        <button class="tab" data-mod="api">🔌 API设计</button>
+        <button class="tab" data-mod="blocks">🧱 构建块</button>
+        <button class="tab" data-mod="db">🗄️ 数据库</button>
+        <button class="tab" data-mod="patterns">🏛️ 架构模式</button>
+        <button class="tab" data-mod="stream">🌊 流处理</button>
+        <button class="tab" data-mod="bigdata">📡 大数据</button>
+        <button class="tab" data-mod="cases">🎯 实战设计</button>
+    </nav>
+
+    <main id="main-content"></main>
+
+    <aside class="explanation-panel">
+        <div class="exp-header">
+            <span>📝 模拟说明</span>
+            <button class="btn-sm" id="clear-exp">清空</button>
+        </div>
+        <div class="exp-log" id="exp-log">
+            <div class="exp-item info">
+                <span class="exp-time">--:--:--</span>
+                <span class="exp-text">欢迎！选择知识点开始模拟。</span>
+            </div>
+        </div>
+    </aside>
+
+    <footer class="terminal">
+        <div class="term-header">
+            <span class="dots"><i class="red"></i><i class="yellow"></i><i class="green"></i></span>
+            <span>系统日志</span>
+            <button class="btn-sm" id="clear-term">清空</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+    </footer>
+
+    <div id="modals">
+        <div class="modal" id="prereq-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📚 前置知识</h2><button class="close">×</button></div>
+                <div class="modal-body" id="prereq-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="topics-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📋 知识点总览</h2><button class="close">×</button></div>
+                <div class="modal-body" id="topics-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="map-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🗺️ 知识图谱</h2>
+                    <div style="display:flex;gap:6px">
+                        <button class="map-tab active" data-tab="story">📖 故事串讲</button>
+                        <button class="map-tab" data-tab="overview">📐 整体架构</button>
+                        <button class="map-tab" data-tab="journey">⏱️ 时序流程</button>
+                        <button class="map-tab" data-tab="layers">📚 分层对照</button>
+                        <button class="map-tab" data-tab="decision">🧭 选型决策</button>
+                        <button class="map-tab" data-tab="practice">💼 实战清单</button>
+                        <button class="close">×</button>
+                    </div>
+                </div>
+                <div class="modal-body" id="map-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>1. 选择模块</strong>：点击顶部标签切换模块</p>
+                    <p><strong>2. 选择知识点</strong>：点击知识点按钮选择内容</p>
+                    <p><strong>3. 启动模拟</strong>：观察可视化动画和右侧累积说明</p>
+                    <p><strong>4. 知识图谱</strong>：点击右上角按钮查看知识全景</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="mini-sim-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2 id="mini-sim-title">小模拟器</h2><button class="close">×</button></div>
+                <div class="modal-body" id="mini-sim-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="utils.js"></script>
+    <script src="simulators-common.js"></script>
+    <script src="simulators.js"></script>
+    <script src="simulators-quality.js"></script>
+    <script src="simulators-api.js"></script>
+    <script src="simulators-db.js"></script>
+    <script src="simulators-stream.js"></script>
+    <script src="simulators-cases.js"></script>
+    <script src="codes/code-1-intro.js"></script>
+    <script src="codes/code-2-quality.js"></script>
+    <script src="codes/code-3-api-blocks.js"></script>
+    <script src="codes/code-4-db-patterns.js"></script>
+    <script src="codes/code-5-stream.js"></script>
+    <script src="codes/code-6-bigdata-cases.js"></script>
+    <script src="minisim.js"></script>
+    <script src="knowledgemap.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

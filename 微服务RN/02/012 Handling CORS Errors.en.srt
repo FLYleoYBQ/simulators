@@ -1,0 +1,143 @@
+In the last video, we attempted to create a new post, but we very quickly ran into a course request
+
+error.
+
+Just as a quick reminder on course requests, course requests are an issue.
+
+Any time that we are looking at some domain or domain with a port or domain with a subdomain that is
+
+different than the URL or the domain that we're trying to make a request to.
+
+So in our case, in the browser, we are at localhost or 3000 and we are trying to make a post request
+
+to local host port 4000.
+
+Those ports are different and so the course request policy comes into effect.
+
+The browser is going to automatically reject or prevent any requests from being issued from localhost.
+
+3000 over two 4000.
+
+Unless.
+
+Localhost 4000.
+
+Ah.
+
+Server right here provides a very specific set of headers.
+
+So in order to get this error right here to go away, there's nothing we could do inside of our browser.
+
+There's no additional configuration we could add to our React app or anything like that to make this
+
+error go away.
+
+We have to do some additional configuration on our server itself.
+
+Let's do that right now.
+
+To get started, I'm going to flip back over to my terminal.
+
+We're going to do this additional configuration on both our post service and the comments service.
+
+It's going to be a very small little piece of configuration.
+
+So I'm going to find my terminal windows running my post service.
+
+I'm going to stop that server and my comments server as well.
+
+And then in both of these terminal windows.
+
+So for both posts and for comments I'm going to run npm install cause.
+
+So there's one and there's two.
+
+Very small package.
+
+All it's going to do is help us get around this course error by setting a header on some very specific
+
+responses that are going to go back to the browser.
+
+So after that I'll start up my post service and I will start back up my comment service.
+
+Very good.
+
+And I'm going to open up my editor in both these directories and we're going to make use of that core
+
+module that we just installed.
+
+So first start off with my post service.
+
+Here we go.
+
+So inside of my post folder.
+
+I'm in the index file inside there.
+
+At the very top.
+
+I'm going to require in course.
+
+And I'm going to wire that up to my express application as a middleware.
+
+So we'll do use words like so and make sure you call it cause as though it were a function.
+
+They'll save that.
+
+And I'm going to do the same thing inside of my comments project as well.
+
+I'll swap back over to my comments project.
+
+Here's my comments project again inside of comments.
+
+At the very top.
+
+I'm going to require in course.
+
+And again wired up to my app as a middleware.
+
+And once again, I'm going to make sure that I call the cause because it is a function.
+
+Save this, and we should be good to go.
+
+So now let's flip back over to our browser and we're going to try to create a post once again.
+
+I'm going to refresh the page to get those nasty areas to go away.
+
+I'll then enter in a title here.
+
+So I'll say first post the minute and there we go.
+
+So my request was issued.
+
+I got a response of 201, which means that my post was successfully created.
+
+Well it's definitely good progress forward.
+
+And we got that little cause air to go away.
+
+We're going to make sure that if we start to add in any other services to our project, we just add
+
+in that core module from the get go as we start to work on our later project.
+
+So that big project that we're going to work on later on inside the course, we're not going to have
+
+to worry about this core issue quite so much because there's a couple of little architectural changes
+
+we're going to add in here so that we will not end up making requests from one URL inside the browser
+
+to some different URL where our actual API is hosted.
+
+We're going to make a couple of changes so that they're actually kind of co-located, so to speak.
+
+All right.
+
+So quick pause right here.
+
+Come back the next video now that we've got that post creation put together.
+
+I'm going to start working on our post list component and then eventually make sure that we can add
+
+on the ability to list out comments and create comments as well.
+
+So I'll see you in just a moment.

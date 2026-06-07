@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent 架构全景模拟器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Agent 架构全景模拟器 · 解码 Claude Code / Agent Harness</h1>
+        <div class="header-btns">
+            <button class="btn" id="btn-prereq">📚 前置知识</button>
+            <button class="btn" id="btn-topics">📋 知识总览</button>
+            <button class="btn" id="btn-map">🗺️ 知识图谱</button>
+            <button class="btn" id="btn-buildlab">🏗️ 建造工坊</button>
+            <button class="btn" id="btn-help">❓ 帮助</button>
+        </div>
+    </header>
+
+    <nav class="module-tabs">
+        <button class="tab active" data-mod="paradigm">🫀 范式与心跳</button>
+        <button class="tab" data-mod="tools">🛠️ 工具系统</button>
+        <button class="tab" data-mod="permission">🛡️ 权限管线</button>
+        <button class="tab" data-mod="config">🧬 配置与记忆</button>
+        <button class="tab" data-mod="context">🪟 上下文管理</button>
+        <button class="tab" data-mod="hooks">🪝 钩子系统</button>
+        <button class="tab" data-mod="multiagent">👥 子智能体与协调</button>
+        <button class="tab" data-mod="mcp">🔌 技能与MCP</button>
+        <button class="tab" data-mod="engineering">⚙️ 工程实践</button>
+        <button class="tab" data-mod="workbench">🏗️ 实战工作台</button>
+    </nav>
+
+    <main id="main-content"></main>
+
+    <aside class="explanation-panel">
+        <div class="exp-header">
+            <span>📝 模拟说明</span>
+            <button class="btn-sm" id="clear-exp">清空</button>
+        </div>
+        <div class="exp-log" id="exp-log">
+            <div class="exp-item info">
+                <span class="exp-time">--:--:--</span>
+                <span class="exp-text">欢迎！选择知识点开始模拟。</span>
+            </div>
+        </div>
+    </aside>
+
+    <footer class="terminal">
+        <div class="term-header">
+            <span class="dots"><i class="red"></i><i class="yellow"></i><i class="green"></i></span>
+            <span>系统日志</span>
+            <button class="btn-sm" id="clear-term">清空</button>
+        </div>
+        <div class="term-body" id="term-body"></div>
+    </footer>
+
+    <div id="modals">
+        <div class="modal" id="prereq-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📚 前置知识</h2><button class="close">×</button></div>
+                <div class="modal-body" id="prereq-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="topics-modal">
+            <div class="modal-box large">
+                <div class="modal-head"><h2>📋 知识点总览</h2><button class="close">×</button></div>
+                <div class="modal-body" id="topics-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="map-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🗺️ 知识图谱</h2>
+                    <div style="display:flex;gap:6px">
+                        <button class="map-tab active" data-tab="story">📖 故事串讲</button>
+                        <button class="map-tab" data-tab="overview">📐 整体架构</button>
+                        <button class="map-tab" data-tab="journey">⏱️ 数据流时序</button>
+                        <button class="map-tab" data-tab="layers">📚 分层对照</button>
+                        <button class="map-tab" data-tab="decision">🧭 选型决策</button>
+                        <button class="map-tab" data-tab="practice">💼 实战清单</button>
+                        <button class="close">×</button>
+                    </div>
+                </div>
+                <div class="modal-body" id="map-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="buildlab-modal">
+            <div class="modal-box xlarge">
+                <div class="modal-head">
+                    <h2>🏗️ 建造工坊 · 亲手组装一套 Agent Harness</h2>
+                    <button class="close">×</button>
+                </div>
+                <div class="modal-body" id="buildlab-content"></div>
+            </div>
+        </div>
+        <div class="modal" id="help-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2>❓ 使用指南</h2><button class="close">×</button></div>
+                <div class="modal-body">
+                    <p><strong>1. 选择模块</strong>：点击顶部标签切换模块</p>
+                    <p><strong>2. 选择知识点</strong>：点击知识点按钮选择内容</p>
+                    <p><strong>3. 启动模拟</strong>：观察可视化动画与右侧累积说明，下方参考面板会随动画逐行高亮</p>
+                    <p><strong>4. 前置知识</strong>：详情区 🔬 按钮可播放概念小模拟</p>
+                    <p><strong>5. 知识图谱</strong>：点击右上角按钮查看知识全景</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="mini-sim-modal">
+            <div class="modal-box">
+                <div class="modal-head"><h2 id="mini-sim-title">小模拟器</h2><button class="close">×</button></div>
+                <div class="modal-body" id="mini-sim-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="sourcemap.js"></script>
+    <script src="utils.js"></script>
+    <script src="simulators-common.js"></script>
+    <script src="simulators-1-paradigm.js"></script>
+    <script src="simulators-2-tools.js"></script>
+    <script src="simulators-3-permission.js"></script>
+    <script src="simulators-4-config.js"></script>
+    <script src="simulators-5-context.js"></script>
+    <script src="simulators-6-hooks.js"></script>
+    <script src="simulators-7-multiagent.js"></script>
+    <script src="simulators-8-mcp.js"></script>
+    <script src="simulators-9-engineering.js"></script>
+    <script src="simulators-10-workbench.js"></script>
+    <script src="codes/code-1-paradigm.js"></script>
+    <script src="codes/code-2-tools.js"></script>
+    <script src="codes/code-3-permission.js"></script>
+    <script src="codes/code-4-config.js"></script>
+    <script src="codes/code-5-context.js"></script>
+    <script src="codes/code-6-hooks.js"></script>
+    <script src="codes/code-7-multiagent.js"></script>
+    <script src="codes/code-8-mcp.js"></script>
+    <script src="codes/code-9-engineering.js"></script>
+    <script src="codes/code-10-workbench.js"></script>
+    <script src="minisim.js"></script>
+    <script src="knowledgemap.js"></script>
+    <script src="codes/code-buildlab.js"></script>
+    <script src="buildlab.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+We've now got our two services put together, so now it's time to start working on our React application
+
+when we start working on the React app.
+
+Just a quick note.
+
+If you don't know React or if you don't want to work with it at all, that is not a problem.
+
+This skip the videos are about to go through that focus on this React application and you can download
+
+all the completed React code in just a couple videos.
+
+Now at some point in time, this application, I will ask you to make a couple of changes to this React
+
+project, but in general, it will be a small set of changes, so it shouldn't be too bad.
+
+Okay.
+
+So with that in mind, let's get started.
+
+The first thing we're going to do is come up with a general component design for our React application.
+
+So on the left hand side, I've got a mock up of our app.
+
+On the right hand side, I've got a component hierarchy that I think we should try to implement.
+
+So at the very top it's going to be our classic app component or then going to have a post create component.
+
+The post create component, as you guess, is going to show that form right there.
+
+Well then also have a post list component.
+
+The post list component is going to render everything on the bottom half of the page.
+
+So post list is going to be in charge of showing the actual posts themselves.
+
+And for every post, we'll also show a comment list and a comment create component.
+
+Comment list is going to be in charge of rendering out a list of comments that have already been associated
+
+with the Post.
+
+So right now in this mockup, there's only one comment listed, but we could easily have five, ten,
+
+20, however many comments listed right there and then come and create, as you would guess is going
+
+to be this form down here at the very bottom.
+
+So comment create will be in charge of creating an actual comment and associating it with a given post.
+
+All right.
+
+So that's our component design.
+
+So let's now flip on over to our terminal.
+
+We're going to start up our code editor inside of our React project directory.
+
+We're going to start up our React application and start doing a little bit of initial setup.
+
+All right, so I'll flip back over to my terminal.
+
+Here's my client project directory.
+
+So that's where my React project is.
+
+I'm going to open up my code editor inside there.
+
+And then I'll flip back over to my terminal.
+
+We're going to do a very quick install here.
+
+We're going to get the Axios module just so we can make requests over to our Express API in a little
+
+bit.
+
+So I'll do a quick NPM install.
+
+And then after that is complete, I'll make sure I do an NPM start to start my project up.
+
+And.
+
+Come on.
+
+Come on.
+
+Here we go.
+
+So start.
+
+All right.
+
+So that's going to start up our React application hopefully on Port 3000.
+
+Yep.
+
+There it is right there.
+
+All right.
+
+So I'm not going to open up my editor inside of our React project.
+
+So make sure you're inside of your client directory, inside of your editor, and then going to open
+
+up my CRC directory and I'm going to delete everything inside there.
+
+The reason for that is that every now and then the React boilerplate changes just a little bit.
+
+There's a ton of pre generated code inside there that we really don't need, so it's a lot easier to
+
+just start off from scratch.
+
+Then inside my Z folder, I'll make an index JS file.
+
+I'll also make a.
+
+App JS file.
+
+So our app tags file, as you'd guess, is going to be our app component.
+
+We're going to create the component side of here.
+
+We're then going to import it into the indexed file and then render it into some actual DOM element.
+
+Let's first start inside of jazz.
+
+At the very top, I will import React from React.
+
+Well, then do an export default.
+
+And for right now I'll just return div that says post app or how about blog app?
+
+Doesn't really make a difference.
+
+I'll then save this file.
+
+I'm going to change back over to the index file that we just created.
+
+I'm going to import React from React.
+
+And React.
+
+Dom from React.
+
+Dom I'll then get my app component.
+
+And then finally we'll do a react dom render.
+
+I'm going to try to show an instance of my app component.
+
+I want to render it into my index HTML file.
+
+If I go into my public directory, find that file just as a quick reminder.
+
+We are given this dip right here at the idea of root, which is traditionally where we're going to render
+
+our root component to.
+
+So as a second argument to react on to render we'll pass in a reference.
+
+To that root element like so.
+
+So let's save this.
+
+And then going to go back over to my browser.
+
+It's going to refresh the page.
+
+Looks like the entire process crashed because we deleted that indexed file.
+
+No problem.
+
+I'll go back to my terminal and restart the development server.
+
+So once that is restarted.
+
+Here we go.
+
+Log AB.
+
+All right.
+
+So humble beginnings.
+
+We still have a lot of components to put together.
+
+So quick pause.
+
+Start working on that entire component hierarchy in just a moment.

@@ -1,0 +1,239 @@
+In the last section, we took a first stab at our Docker file to build out this NodeJS project, but
+
+we very quickly saw that during the run npm install step, we got an error message that said npm not
+
+found.
+
+We're seeing this error message because during step number two right here where we tried to execute
+
+the command npm install inside of a temporary container, there is no copy of npm available.
+
+We're seeing this because we are using alpine as our base image.
+
+Remember we had said that we select our base image based upon the collection of default programs that
+
+we need to successfully build our image.
+
+By default, alpine is a very small image.
+
+It's only about five megabytes large, and so it has a rather limited set of default programs included
+
+inside of it.
+
+In fact, I kind of like this diagram right here.
+
+What programs are included in the alpine image?
+
+Well, this is supposed to be a tumbleweed of sorts.
+
+Not much.
+
+So there's not a whole lot of stuff going on by default inside the alpine image.
+
+You get a couple of very default Linux or Unix programs.
+
+You get that package manager that we used just a little bit ago, but that's pretty much it.
+
+You don't get a lot of other stuff for free.
+
+So when you are using the alpine image and you expect to run some fancy web application, depending
+
+upon NodeJS or depending upon Ruby or Java, chances are you are going to have to do some additional
+
+fixes or some additional setup to get this thing working.
+
+Now to solve this issue, to solve the issue of npm not being available inside of our base image, we
+
+have two options.
+
+The first option is to find a different base image.
+
+We can try to find a base image that already has node and npm pre-installed inside of it.
+
+Alternatively, we can continue using the alpine image and run an additional command like right here
+
+to attempt to install Node.js and npm inside of our image.
+
+So two approaches, we can either essentially use someone else's work, or we can try to build up our
+
+own image from scratch.
+
+In our case, we're going to try using someone else's image.
+
+We're going to find an image that has already been configured to have npm pre-installed inside of it.
+
+So to get started, I'm going to flip back over to my terminal and we're going to navigate to Docker
+
+Hub, which you'll recall is a repository of public images that we can easily pull into our build process.
+
+So I'm going to open up a new tab and navigate to hub dot Docker.com.
+
+And then on the top bar I'm going to find the explore button.
+
+You'll see a listing of very popular images immediately appear.
+
+And so of course right there is alpine.
+
+We're going to scroll down a little bit and a few options down.
+
+You'll see node listed right here.
+
+If you don't see node listed on here you can always do a search up here at the top left hand side.
+
+And we're essentially just looking for the repository called node, and it should have a little sub
+
+description of official.
+
+So we can click on this.
+
+We'll get a short description right here.
+
+Now the description in this case is not super helpful.
+
+It says oh yeah node js.
+
+Here's what it is.
+
+But what are we really downloading.
+
+Like what is this repository.
+
+This repository is a Docker image that has node pre-installed on it.
+
+So if we want to we can attempt to build our image based upon this node one.
+
+And this node image already has node pre-installed already has npm pre-installed.
+
+And so we don't have to worry about getting more errors like this where npm is not found.
+
+Now, before we just go and use node willy nilly, I want to show you a little bit more inside this
+
+description.
+
+So you'll see this full description panel right here.
+
+And then first section here is supported tags and respective Docker file links.
+
+So this is a listing of all the different versions of this image that is available.
+
+You can get different versions of NodeJS encapsulated in each of these different tags.
+
+So for example, if I have a application that requires node version 6.14, I can find the tagged version
+
+6.14 right here.
+
+And then inside of my docker file.
+
+When I specify my base image, I can say node, and I can specify the version of it specifically by
+
+adding on 6.14.
+
+So this will give me a image that contains a pre-installed version of NodeJS, specifically version
+
+6.14 of Node.js.
+
+Now in our case, we don't want version 6.14.
+
+Instead, I want you to scroll around just a little bit and you'll eventually see one tag in here called
+
+alpine.
+
+You might have to do a command F search for alpine and you'll see that, well, yeah, there's a lot
+
+of examples on it on here.
+
+So here's alpine right here I want you to remember this is a tag.
+
+So this is not the name of the repository.
+
+So when you see alpine right here, it doesn't mean that we're supposed to use alpine like we were just
+
+before.
+
+The first word.
+
+Right here is the name of the repository.
+
+You place a colon and then you put down a tag name.
+
+And so in this case when you see alpine right here, it means that we can optionally select node colon
+
+alpine.
+
+So now you might be curious why would we do this.
+
+Like what is the purpose of alpine being tied onto node.
+
+Well alpine is a term in the Docker world for an image that is as small and compact as possible.
+
+Many popular repositories are going to offer alpine versions of their image, and an alpine version
+
+of node in particular means that you're not going to get a bunch of additional pre-installed programs.
+
+So the default node installation might include extra programs like, say, git or a package manager,
+
+or, I don't know, some fancy text editing tools inside that image when you get the alpine version
+
+of an image, it means you're getting the absolute most stripped down version of that image possible.
+
+So it's going to essentially have node JS and pretty much nothing else.
+
+It will have some very basic programs like say the ping command.
+
+Maybe, you know, you have to look at the actual image to figure that out, but it might have the ping
+
+command.
+
+You'll have say Cat, maybe a simple text editor, LZ simple programs like that.
+
+But in general you're getting a very stripped down version of that image.
+
+So for us, the alpine version works just fine because essentially all you and I need is node and npm
+
+and npm is included in this node image right here.
+
+And we need absolutely nothing else.
+
+So we are totally fine using the alpine version of the node image.
+
+All right.
+
+So with all that in mind, now that we've made the change to the from right here, we now have specified
+
+a base image that hopefully is going to include npm inside of it.
+
+And I can tell you it definitely is.
+
+This is going to have npm pre-installed.
+
+We're definitely good to go.
+
+So let's now try to rebuild our image with this change and see if that error message goes away.
+
+First things first, do make sure that you save the Docker file and then once you save it, we'll flip
+
+back over to the terminal and do a Docker build dot again.
+
+All right.
+
+So now you can see that we're downloading the new node alpine image.
+
+We then get down to step number two right here where we run npm install.
+
+But very shortly after that we get a series of error messages and the first of which says no such file
+
+or directory.
+
+Package dot JSON.
+
+So the package dot JSON is a file that exists inside of our current working directory.
+
+But it looks like the container is complaining that hey, I don't have this file available.
+
+Like where's the package.json file?
+
+I need this to know which dependencies I need to install.
+
+So let's take a quick pause right here.
+
+We're going to start to investigate why we're seeing this error message.

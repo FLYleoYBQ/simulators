@@ -1,0 +1,269 @@
+We finished up our post service.
+
+So now we're going to put together an initial implementation of our comments service as well, just
+
+as we did before.
+
+It's going to be very much be worth our time to really hash out exactly what we want our common service
+
+to do.
+
+So I took a quick stab at how we might want to implement this common service.
+
+I think that we're going to have two different route handlers once again.
+
+We're going to have one route handler.
+
+That's going to allow us to create a new comment that is associated with some very particular post.
+
+So you'll notice that inside the path right here, we're going to make a request to post Slash and then
+
+the ID of the post that we're going to associate this comment with.
+
+When we make a post request, we're going to have a body that has a content that is some string.
+
+So content is going to be the actual text of the content itself.
+
+We're then going to have a second root handler that's going to give us all of the different comments
+
+that are associated with some very particular post ID.
+
+So I'll make a request to that route that will give us all the comments associated with some given post
+
+ID.
+
+It's a pretty straightforward, but we are going to have just a little bit more complexity on this service.
+
+I'll tell you why in just a moment.
+
+Right now, let's open up our code editor and start to put this thing together.
+
+So I'm going to flip back over to my terminal.
+
+I'm going to open up my code editor inside of my comments directory.
+
+Inside of here right away.
+
+I'll make an index file.
+
+And at the very top, we'll write out a little bit of boilerplate, very similar to what we ended up
+
+with inside of our post service just a moment ago.
+
+So I'll get Express.
+
+I'll get a body passer.
+
+And I'll get that random bytes function that we're using to just generate random IDs.
+
+Next up, I'm going to create my express application.
+
+Also she ate the body parts or middleware with it.
+
+And I'll put together our two route handlers.
+
+So we want to have a route handler that will deal with a get request to post ID comments.
+
+And of course, make sure that you've got that colon right before ID right there.
+
+And we could do something very similar to handle post requests as well.
+
+So we're going to look for a post request to post and ID comments.
+
+Very good.
+
+And then finally, let's make sure that our express application listens on support.
+
+So say listen and remember, we already have another service listing on Port 4000 on our computer,
+
+so we have to put in another unique port right here.
+
+In my case, I'm going to put in 4001 like so.
+
+And once I start listening on there, I'll do a console log.
+
+Of listening on 4001.
+
+Okay.
+
+So good start.
+
+So now the next thing we need to do is add in some actual implementation or getting all the posts with
+
+some given ID and all the all the comments associated with some post ID and creating a new comment as
+
+well.
+
+Let's first begin with creating a new comment.
+
+Just as we had back on our post microservice, we're going to store all of our comments inside of an
+
+in-memory data structure.
+
+So just like we had previously, I'm going to create a new object right here called Comments by.
+
+Host ID will make that an object, so you'll notice I'm calling this thing by post ID.
+
+The reason for that is that we really want this data structure to be optimized for looking up all of
+
+the different comments associated with a given post.
+
+So we're going to have a slightly more complicated data structure right here than what we had back on
+
+our post service.
+
+Let me show you a diagram to help you understand what this object is going to really look like.
+
+All right.
+
+So here's the idea.
+
+Here's what we're going to do.
+
+That comments by post ID is going to look like this diagram right here.
+
+It's going to have some keys, of course, because it is an object.
+
+And those keys are going to be the IDs of a post that has been created inside of our application.
+
+Then for each of those keys, we're going to have an array of comments.
+
+So here's comet number one, comet number two, and so on.
+
+So this is going to make it really, really easy and straightforward to look up all the comments associated
+
+with some given post by the post ID.
+
+All we have to do is reach into the comments by post ID object, look at the given ID of the post and
+
+that will give us back an array of all the comments that are associated with that post.
+
+Pretty straightforward to do that lookup.
+
+Okay.
+
+So now we have a better idea of what this object right here is going to look like.
+
+Let's start making use of it inside of our post request handler.
+
+So inside of here, the first thing I'm going to do is generate a new comment ID.
+
+So this is going to be just a random ID so we can identify this comment at some point in the future
+
+if we need to.
+
+So I'll say comment ID is going to be that Random Bytes function, we're going to call it, and get
+
+a or random bytes generated and then convert that to a string.
+
+That is a hexadecimal string.
+
+So again, just a randomly generated ID.
+
+Next up, we'll pull out the content property that is provided by the user inside of our incoming request.
+
+Because remember, we had said that any time someone makes a post request, we're going to have a body
+
+that is a content, that is some string.
+
+So I'll get content.
+
+From wrecked body.
+
+Now.
+
+Next up, we're going to take a look at our comments by ID by post ID object right here.
+
+We're going to check to see if we've already got some array inside there for the given post ID.
+
+So let's say comments is going to be comments by post ID and then we'll look up the post ID that was
+
+provided inside the URL.
+
+We'll do rec ram's dot ID.
+
+And that will give us either an array or undefined.
+
+It will give us undefined if we've never had a comment as created that is associated with this post
+
+before, this might be undefined right here.
+
+So to guard against that, I'll say if this results in undefined, then just give me by default in empty
+
+array.
+
+So now we're going to push in the new comment that we're trying to create into this comments array.
+
+We'll say comments.
+
+Don't push.
+
+And I want to push in an ID of common ID.
+
+And the content that the user just provided.
+
+And I'll make sure that I assign this comments array back to the given post inside of our comments by
+
+post ID object.
+
+So we'll say comments by.
+
+Post ID at rec grams id equals comments.
+
+And that should be it.
+
+Now, the last thing that we can do right here, we'll send back just the entire array of comments.
+
+We could send back just the comment that was created.
+
+But what the heck?
+
+Let's just send back the entire array of comments.
+
+I'll do a rez dot status to a one and I'll send back the entire array of comments.
+
+Okay.
+
+So there's our post request handler.
+
+Now we'll put together our get request handler, which is going to be way easier.
+
+So up here.
+
+We'll do a rez send.
+
+We're going to look inside of our comments by post ID object.
+
+I'm going to look up inside there the ID that was provided inside the path.
+
+So we'll do a rec params id.
+
+And then once again, if that results in undefined, let's guard against that and let's put in an or
+
+empty array like so, so that no matter what, we always send back an array to whoever is making this
+
+request.
+
+Okay.
+
+So it looks good.
+
+So I'm going to save this file.
+
+The last thing I'm going to do is open up my package JSON file.
+
+We're going to define a script inside of there as well for starting up our project with node mode.
+
+So here's my package JSON file.
+
+I'm going to replace the START script or create a start script, I should say.
+
+And we'll do a node on index jazz.
+
+Well, that should be it for our common service.
+
+So once again, let's take a quick pause right here.
+
+We'll come back to the next video and just do a very quick little manual test with Postman Post.
+
+Ask me Postman, not Nordmann Postman to make sure that this is all working as expected.

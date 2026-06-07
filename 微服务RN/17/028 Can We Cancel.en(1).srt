@@ -1,0 +1,307 @@
+Let's write out a quick test or two around this delete root handler.
+
+Inside my underscore underscore test directory will make a new file of delete tests.
+
+Then at the very top, let's get request.
+
+From super test.
+
+As usual app from up to directories app.
+
+And I think we probably need our ticket model as well.
+
+So up two directories.
+
+Models ticket.
+
+Then inside of here.
+
+What do we really want to test?
+
+Well, naturally, very similar to some of the handlers we already tested.
+
+We might want to make sure that the.
+
+Order that these are looking for actually exists.
+
+So we might want to try to send in a request and try to update an order that doesn't exist at all and
+
+make sure we get back a 404.
+
+We could make sure that this thing is only accessible if the user is authenticated.
+
+We could write a test to make sure the order ID parameter looks valid.
+
+We could write out a test to make sure that the user is the owner of the order as well.
+
+These are all things we could definitely test, but just to stay focused on what we're doing here,
+
+we've seen an example of all those different tests so you can copy, paste them over and implement them
+
+for this handler if you want to.
+
+But you and I together in this video are just going to really focus on the success case.
+
+We're going to make sure that a order can be created.
+
+And then make sure that we can make a follow up request to delete it.
+
+And that's pretty much it.
+
+So for the one test we're going to write out inside of here, we'll give a description of it.
+
+Marks and order as not deleted, but really cancelled.
+
+So I will still put in a couple of comments just to guide ourselves here.
+
+We're going to create a ticket with ticket model, then make.
+
+A request.
+
+To create an order.
+
+Well, then make a request to cancel the order.
+
+And then finally we'll write out some kind of expectation to make sure the thing is canceled and that's
+
+pretty much it.
+
+So kind of another multi stage test to put together here.
+
+So first off, create the ticket.
+
+We've done this many times before.
+
+So a ticket builds.
+
+But they title.
+
+A price.
+
+Save it to the database.
+
+No problem.
+
+When we make the request to create the order and then the follow up request to cancel the order, we
+
+need to make sure that those requests are being issued as the same user.
+
+So once again, we'll create a single user cookie here.
+
+And we can reuse it over both those requests.
+
+So first request will do an O8 request app.
+
+We want to do a post to create an order, so that's going to be a post to API orders.
+
+Set our cookie.
+
+Send along the ticket ID.
+
+Or the idea the ticket that we had created right up here that will be ticket ID is ticket ID.
+
+And again, we'll just make sure this thing was actually created.
+
+So we'll expect a201.
+
+When we make the follow up request to cancel the order, we need to know the idea, the order that we
+
+had just created in the previous step.
+
+So once again.
+
+Well, the structure out.
+
+The body.
+
+And I'm going to rename that on the fly to a variable of order.
+
+So just using the same technique we saw a moment ago.
+
+It's now we can try to cancel the order, so we'll do an O8 request to app once again.
+
+This time we're going to make a delete request to API orders inside of a string.
+
+We need to put the ID inside of here, so let's do a little bit of string templating again.
+
+So I'll use some back ticks.
+
+And at the end of that string, we'll put in our order ID.
+
+We need to make sure that we make this request as the same user.
+
+So we'll again set the cookie using the user that we had generated up here.
+
+We'll send it.
+
+And finally, we'll expect a 204 because that should have all worked successfully.
+
+So having just the two or four right here could in theory be enough to say everything went as expected.
+
+As expected, because we did get down to the bottom of this handler.
+
+But once again, we're not really writing out an expectation just yet where we actually reach into the
+
+database, take a look at that order and make sure that it's order status was updated cancelled.
+
+So again, if we run this test right now, it will probably pass, but we could potentially have some
+
+other engineer come inside of here completely mess up those two lines of code.
+
+And the test would still pass, probably erroneously.
+
+So I'm going to say, yeah, let's just go through that extra step.
+
+Let's try to fetch the order that had been created out of our database.
+
+We're then going to take a look at its status property and just make sure it was updated to cancelled.
+
+So to fetch this order out of the database or another way to implement this, just to mention it really
+
+quickly, we could always try to also fetch that order through the show handler.
+
+That would work as well.
+
+By the way.
+
+Tully Fine, let's go.
+
+With just fetching that.
+
+We're out of the database, so at the very top.
+
+We'll get our order and order status enum.
+
+Then back down at the bottom.
+
+We'll get our how about we call this updated order?
+
+From a weight.
+
+Hoarders find by ID and then we'll stick in the order ID.
+
+We're going to get back to the updated order.
+
+And all we really care about here is taking a look at the status, making sure it is equal to order
+
+status.
+
+Status canceled.
+
+That's it.
+
+So we can write out an expectation.
+
+Expect updated order status to equal order status canceled.
+
+And I'm getting an air right here because it is possible that updated order is not defined.
+
+So I'll tell you what, we'll use the exclamation here once again and just tell TypeScript, hey, don't
+
+sweat it.
+
+If we fail to actually find the order out of the database from this line right here, then this line
+
+of code or this line of code right here, the actual expectation is going to fail because we're going
+
+to try to look up property status on a value of null and that will cause this test to throw an error
+
+and fail.
+
+So it's okay here to put the exclamation because we kind of want this thing to fail if for some reason
+
+we fail to find the order in the database.
+
+So in this scenario, I think it's okay to use the exclamation, but if this was some actual app related
+
+code or code that we wanted to write inside of request handler, we should definitely add in a check
+
+to make sure that we did find in order.
+
+But again, in a test and setting, this is actually kind of what we would want to have happen.
+
+We would want to see this blow up to some degree.
+
+All right, so let's save this.
+
+Go back over to our terminals, see how we're doing.
+
+There's my delete test right there.
+
+And it looks like we are passing.
+
+Cool.
+
+Now we've got this delete request handler all put together.
+
+But there's one other thing we should probably just think about really quickly.
+
+At some point in time inside of here, we are changing the status of an order.
+
+That's a pretty significant event inside of our application.
+
+If there are any pending payments that we're waiting for a user to send over to us, or if there is
+
+a pending expiration order or whatever else, chances are we need to tell other parts of our application
+
+that this order was just canceled.
+
+So in other words, right after we successfully saved this order to the database, we probably should
+
+be publishing an event saying this was cancelled.
+
+We've already got a event very similar to this back inside of our new handler, where we said we're
+
+going to come back and take care of it in a little bit.
+
+And remember what we did to kind of have a reminder that we had to update that new request.
+
+Handler We put in one of those exit tests inside of our test file, or it was a to do test.
+
+We made the to do test to say, oh, there's something we still had to come back and take care of.
+
+So let's do the same in this case as well in our delete test file, I'm going to go down to the bottom
+
+and I'll say it.
+
+Emits a order.
+
+Canceled event.
+
+And I'm going to mark that as it to do.
+
+And so that's going to be kind of our sign here, something just to remind us.
+
+We do have to come back and take care of something inside of here.
+
+So now I should see that we have two pending tattoos for those two different events that we still need
+
+to implement.
+
+All right.
+
+So that's pretty much it for our basic root handlers.
+
+We've got our four different handlers.
+
+We have not really tested these inside the browser.
+
+They're not hooked up to the React app or anything like that.
+
+But because we have our test suite running, I'm pretty confident that everything's going to work as
+
+expected.
+
+So now at this point, the next thing we really have to do is think about events inside the service.
+
+Remember, events inside of our order service are going to be very tightly coupled to a degree, as
+
+tightly coupled as events are over to our ticket service.
+
+So we really need to get a good understanding of how these two services are communicating and the exact
+
+events that are going to be shared between the two.
+
+So let's start to take a look deeper look at all this eventing stuff inside of our particular application
+
+in just a moment.

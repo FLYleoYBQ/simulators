@@ -1,0 +1,1105 @@
+All right, let's, uh, we are reaching connection orientation.
+
+Very critical.
+
+So the concept of connections in TCP is, uh, we've talked about this, right?
+
+WhatsApp, you know, at some point supported 1 million TCP connections.
+
+Then they are back to three.
+
+And I believe that now they're more than that 3 million TCP connection per host.
+
+And they are doing their best to to make sure that they fit a lot of connection in a single host TCP
+
+connection that is in a single host.
+
+Right?
+
+And that's how they are squeezing as much as possible memory wise.
+
+Right?
+
+But the reason they cannot go more than that is because of.
+
+Because each connection takes memory, right?
+
+It's a long lived connection.
+
+States left and right as window sizes.
+
+There is the sequences.
+
+What kind of the sequence?
+
+Their file descriptors.
+
+Right.
+
+And I believe Linux, as they mentioned here.
+
+Yeah, it's actually a dimension here.
+
+It's it's read actually connections are under the undesirable in data center environment because application
+
+can have hundreds or thousands of them resulting in high overhead in space and time.
+
+For example, in Linux, kernel keeps about two kilobytes of state for each TCP socket, excluding packet
+
+packet buffers.
+
+Additional state is required at the application level.
+
+Yeah.
+
+That's that's that's a positive point.
+
+We talked about this many times.
+
+Uh, one of the you know, pet peeves in the TCP is the connection is just it's it's it's expensive
+
+to keep a connection, a stateful connection at the server.
+
+And at the client level as well.
+
+Right.
+
+So yeah, it's expensive to keep a connection.
+
+So they don't like that they want to change that.
+
+Facebook found the memory demand for a separate connection demanding.
+
+Uh.
+
+This allows a single connection for each server to be shared across all applications.
+
+Thread a single so they match.
+
+They made sure that a single connection is shared across all application threads.
+
+Let's continue reading here.
+
+Right.
+
+So that's what they did.
+
+They started okay.
+
+And instead of having a lot of connections, let's have one connection and share it between application
+
+threads.
+
+Right.
+
+So effectively we're multiplexing right.
+
+That's multiplexing or multiplexing with things going into one right.
+
+To reduce proxy overhead Facebook uses UDP because there is an overhead.
+
+Now now that we have with proxies and we have this connection, we have an overhead.
+
+So they use UDP instead of TCP to tolerate the unreliability.
+
+But.
+
+This sacrifice is congestion control for the European.
+
+We know that, right.
+
+But I believe this this is now outdated because I'm pretty sure Facebook completely moved to quick.
+
+Yeah.
+
+Quick is on top of UDP.
+
+But quick supports congestion control at the stream level.
+
+So yeah, maybe this this paper was written a little bit a while back.
+
+The overhead for connection state are also problematic when offloading the transport to the neck, due
+
+to limited resources on the next chip.
+
+Yeah.
+
+What?
+
+You're gonna you're gonna flow the TCP connections down to the neck.
+
+That's impossible.
+
+Right?
+
+What?
+
+How much memory do we can you handle on that controller?
+
+That's.
+
+That's not possible.
+
+Right.
+
+So that I believe they want to move to the neck.
+
+That's from the from the paper here, the Nic, the network interface controller.
+
+They will move everything as much as possible from software to the hardware and make it firmware.
+
+Yeah, patching is going to be a nightmare, but they they're going to take care of it.
+
+It's a data center.
+
+Who cares right.
+
+Still security vulnerabilities, stuff like that I don't know man.
+
+Sounds to me like easier to patch an operating system than an A hardware firmware, especially if you
+
+have thousands and hundreds of thousand servers.
+
+I don't know if you thought about that.
+
+I don't know if it's a good idea.
+
+Yeah, it's fast, but.
+
+Another problem with connection is that they require a setup phase before any data can be transmitted.
+
+Sure, we know that this sends an x ack.
+
+Not only that, they didn't mention even the encryption here like TLS.
+
+You gotta have encryption between your data centers, right?
+
+So you're going to encrypt.
+
+So yep, there is a handshake going on.
+
+I didn't read anything related to encryption when it comes to humor.
+
+Now that I'm actually thinking about it, I didn't read anything related to encryption.
+
+Maybe they don't have that.
+
+Or maybe they do bandwidth sharing.
+
+So there's a concept of fair scheduling, which we talked about in TCP.
+
+Unfortunately scheduling discipline like this, which is this fair thing like a segment as a segment,
+
+hey, you get a segment, I'll get a segment segment, segment.
+
+So even if the segment is one byte and this segment is 1500 bytes, which is full segment, then I'm
+
+going to process them in order.
+
+I don't care if you have, you might have 1001 byte segments and we have uh, three uh, or we have
+
+like a couple a link longer segments, which is like this actual, uh, TCP segment.
+
+Right.
+
+Then the order in order is, is fair.
+
+It's like, hey, I don't care if you're short or long, I'm going to process you one byte, then process
+
+one 1500, then process 1500, then process 1500 up until until I go back to you and then I process
+
+another byte.
+
+So technically the shorter messages or starving because you have ten shorter messages that can be processed
+
+in one go, but you have waited because you are fair.
+
+I don't know what I'm doing.
+
+Air quotes.
+
+But.
+
+Yeah.
+
+So that's, uh, they don't like that.
+
+So they're shifting to this thing that's called shortest remaining processing time.
+
+And and basically what that means is that, uh.
+
+As I am processing something, I'm going to I want to know, like how, how, how long are you how how
+
+short are you in TCP?
+
+We don't know the length right of the actual message.
+
+We know the length of the segment, which is useless.
+
+Right?
+
+Right.
+
+But we don't know the length of the message.
+
+So.
+
+But if we do, we could have done.
+
+Oh.
+
+How much, how much are we remaining for this.
+
+Oh, we need a thousand bytes for this 20, 20.
+
+Oh let me just process the shortest that one is.
+
+And then I'm going to hit the 1001 one hit.
+
+So you your throughput automatically increases here.
+
+Right.
+
+It's just fascinating stuff I like to think about all this stuff.
+
+That's good stuff.
+
+That's good stuff.
+
+Provide a better overall response time because they they dedicate all of the available resources to
+
+a single task at a time, ensuring that it finishes quickly.
+
+Right.
+
+So it's like, hey, single task, let's finish you, let's finish you up.
+
+Let's let's wrap it up.
+
+Anything that can be and that becomes, that comes back to priorities and stuff like that.
+
+Again, I highlighted important stuff.
+
+TCP has no information about message boundaries.
+
+We do not know where the message starts and where the message end.
+
+All this sender driven congestion control TCP drives congestion control from senders.
+
+Which voluntarily slow their rate of bracket transmission when they detect conduction.
+
+We talked about that, right.
+
+That's one problem.
+
+Another problem with the TCP.
+
+Again a problem for data centers.
+
+That is so the continue again discussing a congestion control here.
+
+They rely on congestion signals related to buffer occupancy.
+
+More commonly switches generate ECN notification when queue length reach a certain threshold.
+
+I talk about that.
+
+Uh, the ECN notification where if the routers or the switches again saying just switches here.
+
+To me a switch is a layer two thing.
+
+It has nothing to do with layer three.
+
+It has it doesn't it doesn't touch the IP packets.
+
+Right.
+
+Again maybe in the data center they speak this language to me.
+
+It's confusing.
+
+You have to say layer three switch.
+
+You can't just say switch right.
+
+So that's one another pet peeve with this paper.
+
+It's like yeah.
+
+Is it specifically say layer three switch which are switches that look at layer three, which is the
+
+IP protocol and does stuff to that stuff at that layer, right.
+
+Reaches the IP headers, which most switches just read.
+
+You know, the Mac addresses the frames, right?
+
+It doesn't care about the IP header.
+
+So a layer three switches does a deep packet inspection and determines the IP packet.
+
+And when it does that there is a bit that is can set in the IP called the ECN which is the explicit
+
+congestion notification.
+
+It tells uh as it processes this packet it will say hey I'm I'm about to be congested.
+
+There is a lot of stuff in my buffer and marks it up.
+
+So as it as the IP packet goes all the way to the host, the host replay back that IP packet and sits
+
+it in the set, the ECN header in the IP packet.
+
+And this way the sender will know that oh something happened.
+
+Congestion happened.
+
+But look how long it took right.
+
+For the sender to know there was a conjunction.
+
+It took a whole round trip, basically.
+
+And that's what I mention here.
+
+It takes about one root, one root for a sender to find out about traffic changes.
+
+TCP does not take advantage of priority queues in modern network.
+
+I honestly don't know what a priority queue is.
+
+Now.
+
+Maybe again network engineers let us know in the comment section.
+
+Uh, apparently it's a it's a specific feature in switches that allows certain packets to have a priority
+
+over others.
+
+That's all packets are treated equal for.
+
+Short messages can get queued behind long ones.
+
+And that's a bad thing for data center because a short message queued behind a long one.
+
+You know the long one will take longer time to process.
+
+And when I say process, I don't mean the application actually processing it right in the app.
+
+No, I mean just just to receive that message, to deliver that message.
+
+It takes time, more time to deliver than a single, shorter message in order.
+
+Packet delivery.
+
+Another bad thing about the TCP, as far as this paper mentions in data center networks, the most effective
+
+way to perform load balancing is to perform packet spraying, which is something new to me as well.
+
+Packet spraying, if you don't know, is the idea of having a lot of you have a lot of packets coming
+
+IP packets, that is, and then you just spray it across the different links that you have, like for
+
+load balancing reasons, let's say you have, uh, your switch or your router has multiple links and
+
+all of these links, eventually they are load balanced.
+
+Right.
+
+And it will it will eventually lead there.
+
+It's a whole mesh at the end of the day, right.
+
+If you think about it this way then you can send the packet number one here.
+
+Packet number two here.
+
+Packet number three here.
+
+Instead of thinking packet packet packet you send packet packet number 123 on each link.
+
+So effectively you're spraying the packets just like it's a hose just spraying it I'm doing that with
+
+my hand now.
+
+Just spraying the hose.
+
+All right.
+
+So what's wrong.
+
+Can we do this in TCP.
+
+Apparently not.
+
+So instead TCP network must use flow consistent routing where all the packets from a given connection
+
+take the same trajectory through the network flow.
+
+Consistent routing ensures in-order packet delivery, but it virtually guarantees that there will be
+
+overloaded links in the network.
+
+Yeah, that makes sense, right?
+
+Because you're now you're now everything just goes into the same link.
+
+But it creates a hotspot, right?
+
+For a connection.
+
+It just follows one link.
+
+But I'm really surprised to learn about this.
+
+Do we really in the internet, forget about the data centers?
+
+I don't have an answer for that.
+
+Do routers in the internet actually do that?
+
+Do they look at the source and the destination?
+
+And then say, oh, your TCP and you're going to the source.
+
+So you're always going to take this path so we can ensure in order, uh, guarantee.
+
+And is that why multipath.
+
+TCP was invented.
+
+Right because to to take a different path effectively.
+
+That sounds like a bad idea for doing that.
+
+Really?
+
+On the internet.
+
+That sounds like a bad idea.
+
+I don't know.
+
+I don't know anything anymore.
+
+Really.
+
+We're just doing a sticky session per connection.
+
+Yeah, but apparently from this papers, this is the second time I've seen this turn the flow consistent
+
+first in when I read the multipath TCP paper and then when I read this paper flow consistent.
+
+Sounds like this is what's happening.
+
+It's like I can't find information anymore online about these low level questions.
+
+I need to speak to someone who is an expert, not not me.
+
+You know, obviously I need to to ask someone who actually entrenched with this on a day to day basis
+
+that knows these answers because I don't have answers to this, to be honest.
+
+So here's they say TCP is beyond repair.
+
+TCP is beyond repair.
+
+Again, one of the problems consider congestion control.
+
+Right.
+
+And this is the data center TCP.
+
+Let's talk about a little bit the data center TCP protocol.
+
+You you remember when I talked about the explicit congestion notification right.
+
+This bit that we set in the IP header.
+
+What happens is.
+
+That bit that tells you there is a congestion.
+
+It doesn't tell you anything else.
+
+It doesn't tell you how much congestion.
+
+How much are we about to be congested?
+
+How much bite left doesn't tell you any of that.
+
+Data center TCP sets more metadata to the sender to make better decisions about congestion.
+
+That's that's all what it is.
+
+And if you want to read more about it right here and that's the abstract, uh, the data center TCP
+
+just it's a RFC for those listening.
+
+It's RFC, it's RFC 8257 for those who are interested.
+
+So again, they're mentioning here that all of these schemes, all the protocols that try to enhance
+
+TCP or recreate TCP are based on the fundamental problem that it is buffer based.
+
+Right?
+
+So if one of the routers in the middle, uh, filled up, tough luck.
+
+Right.
+
+That's the only signal.
+
+Right.
+
+Which they want to change that buffer is not just because you're you're filled with stuff.
+
+Doesn't mean it's time to drop it.
+
+They want to change that.
+
+They want to flip that.
+
+They want to avoid the buffer to begin with.
+
+It's it's very interesting.
+
+Let's continue.
+
+We're almost there.
+
+Now we get to Homer.
+
+Homer is a clean slate redesign of network transport or for the data center.
+
+So the first concept messages.
+
+Homer is message based.
+
+It's not biased.
+
+It's not streams, it's message based.
+
+So at the transport layer, at layer four, you have access to a message.
+
+It's a complete message.
+
+When I get you something, it's a complete message.
+
+Yeah.
+
+That's the that's the work we're working around a message.
+
+The context is a message.
+
+Yeah.
+
+We kind of got that with the with the with TCP we got segments but segment didn't really correspond
+
+to messages.
+
+And that's what breaks this.
+
+A client sends a request message to a server and eventually receives a response message.
+
+The primary advantage of a message is they make dispatchable unit explicit at the transport layer.
+
+This dispatchable unit of work, not a bunch of bytes, right.
+
+It's actual message that we can consume immediately and we can work on it immediately.
+
+Right.
+
+Nic based implementation of the protocol could dispatch message directly to a pool of worker thread
+
+via kernel bypass.
+
+So now even if you implemented humor in the neck in the network interface controller, the Nic will
+
+only give the application a message that it immediately can consume, not just a byte.
+
+So the application has to do zero work when it comes to, you know, parsing and doing all this, you
+
+know, uh, work that the Http protocol does, oh, content-length blah blah, blah.
+
+You know, it doesn't have any of that, right?
+
+It's just immediately consume it.
+
+Beautiful.
+
+It's a it's a commended way.
+
+But the moment we work with messages, you guys forget about video streaming.
+
+This is useless for video streaming.
+
+This is useless for gaming.
+
+You know the concept of a gaming maybe.
+
+Yeah, well, it depends on the game, I guess.
+
+Right?
+
+Uh, if a game relies heavily on delivering state from the server, then that would be large messages.
+
+I take that back.
+
+Maybe it's it's it might be a good idea for the game, but if you're receiving like a video streaming
+
+or live streaming that forget about it.
+
+Any of that stuff, you know, audio calls that will that won't work.
+
+Oklahoma.
+
+Because you'll have to wait for the whole message to arrive in order to to deliver it for the application.
+
+That is the trick.
+
+So if you have a large message, the neck is buffering this message, I think it should.
+
+Right.
+
+So that's another limitation is like what if you have like a large message, are you gonna buffer it
+
+in the neck and does the does does the neck actually support buffering this large messages.
+
+So for example, an application cannot receive any part of the message until the entire message has
+
+been received.
+
+Right.
+
+So that's a limitation I guess of this.
+
+But at the end of the day they they are fine with this limitation.
+
+And that's what I like about they actually mentioned that, hey, this is the limitation.
+
+It's not good.
+
+It's not great for anyone.
+
+But hey right no connections.
+
+Humor is connectionless.
+
+So the when I read this while humor is connectionless you guys, it doesn't mean it's stateless.
+
+It is a stateful protocol.
+
+It has a state stored both in the client and the server.
+
+About these things.
+
+That's called the RPC.
+
+Right?
+
+So there is a state but there's no connection.
+
+Right the concept of a connection.
+
+There is no connection set up overhead, and an application can use a single socket to manage any number
+
+of concurrent rpcs with any number of peers.
+
+Again, here they're talking about a scheduling policy.
+
+Let's continue receiver driven congestion control.
+
+So that's interesting here.
+
+So the difference here is the receiver dictates how the sender sends the information in Homo.
+
+Hmm.
+
+Interesting.
+
+The receiver has knowledge of all its incoming messages.
+
+That's true.
+
+Right.
+
+So it is in a better position to manage this congestion.
+
+When a sender transmits a message, it can send a few unscheduled packets unilaterally enough to cover
+
+the round trip time.
+
+But the remaining schedule packets may only be sent in response to grants from the receiver.
+
+That's what we talked in the beginning.
+
+Right.
+
+So there is yeah, we always send something called an unscheduled packet.
+
+So you cannot first of all large or small messages.
+
+They homa doesn't send large messages at once, like TCP is like oh let's just send send send send send.
+
+No.
+
+It divides things into two buckets, if you will.
+
+The unscheduled packets which always get sent, the schedule packets, which is like get schedule until
+
+we get a grant from the receiver to receive them.
+
+And that basically the moment you get a grant that means we will have the congestion is controlled by
+
+the receiver and this will guarantee almost no congestion, right.
+
+Because we know the moment we receive a grant, that means, hey, I'm good to send.
+
+What other problems that does this cause?
+
+To be honest, what kind of problems?
+
+I don't know, maybe.
+
+Maybe the sender will have backed up a lot of scheduled packets backed up.
+
+Right?
+
+And this chattiness again going back from the server to the client.
+
+Once the first packet of the message has been seen, the total length of the message is known.
+
+That's very interesting.
+
+So when you send unscheduled packet for each message we for free get the headers right and the header
+
+includes the length of the message.
+
+So the receiver immediately know that they're going to get a bunch of messages.
+
+Not complete, not necessarily complete.
+
+Some of them might be complete, some of them might not.
+
+And they get to decide.
+
+The receiver gets to decide okay, let's grant this.
+
+Oh these are short.
+
+They are already complete.
+
+Let me let me deliver them.
+
+These are these are not completed yet.
+
+Let's send a grant for this one.
+
+And now we can you get to choose and pick and choose.
+
+So that's interesting design right there.
+
+Does it have limitations.
+
+I don't know, man.
+
+Sounds like keeping stuff in the center buffer.
+
+Um.
+
+Yeah.
+
+I don't know if this will starve longer messages or not.
+
+It might.
+
+Out of order packets.
+
+A key design feature of Homa is that it can tolerate out-of-order packets.
+
+Sure, I don't care if if a message was three received before message one.
+
+The order of which the messages are sent has no.
+
+To be honest, that has nothing to do with the processing of the messages.
+
+It's just messages.
+
+Why are you blocking message?
+
+Uh, three.
+
+Just because message one didn't arrive?
+
+No.
+
+I get to choose.
+
+Like, okay, I might block message three because message one is short and I have to I have to arrive
+
+message one first.
+
+So yeah, you message three is very long.
+
+So yeah, you can wait.
+
+It's okay.
+
+But message one is short and I want to process shorter package.
+
+So all of this can be actually controlled.
+
+So out of order packets are so fine in this case.
+
+But again, as long as we have enough information delivered to us so that we can see these messages
+
+to begin with.
+
+Right.
+
+All right.
+
+So getting there from here.
+
+Almost done.
+
+Conclusion.
+
+Almost done.
+
+So again, uh, Homer, because of all of this, all the scheduled and unscheduled and grants, it has
+
+its own API and it's not compatible with TCP.
+
+So what the what those guys did, they said, wait a minute.
+
+Yeah, sure.
+
+Nobody who who's the last one who built on top of TCP has some application built directly on TCP, but
+
+most people use APIs that sits on top of TCP, such as gRPC, Apache Thrift.
+
+Right.
+
+Those are built on top of Http two.
+
+gRPC is built on Http two, which uses TCP.
+
+Right.
+
+And there's like an ongoing backlog item in gRPC to use Http three.
+
+Uh, now those guys are working with gRPC team, the Google team, to support Homa as a gRPC transport
+
+layer.
+
+In this case, the moment Homa comes to gRPC, immediately all the applications light up.
+
+And that's the beauty of this.
+
+If you are a gRPC user, you're going to get Homa for free if this get implemented.
+
+And by the way, did I mention that they have a Linux implementation already.
+
+So those guys already did the work and they showed the numbers.
+
+So yeah.
+
+So yeah, not all applications are Http.
+
+Do I see http on top of Homa http for maybe because Http has nothing to do with streaming or wait a
+
+minute.
+
+No no no we can't do we can't use messages on top of Http.
+
+That's just not not a good idea because HDP is a streaming.
+
+Also the same concept, right?
+
+Imagine like you don't you don't see the page until everything is loaded.
+
+No, I want to see as things are arrive, especially Http streaming and yeah video we watched YouTube.
+
+No no no no no no no no.
+
+Keep this away keep keep keep using TCP and quick.
+
+Uh yeah.
+
+No no no no Http three.
+
+That's it.
+
+No no no no.
+
+Bad idea, bad idea I don't think it works for the web Homa I don't think it does.
+
+So yeah.
+
+Uh, this is their proposal.
+
+They're going to use, uh, gRPC.
+
+Let's read the conclusion and end this video.
+
+I know you guys are tired.
+
+I am also exhausted, so I think it's one of the longest videos I made ever.
+
+But let's read this.
+
+The conclusion TCP is the wrong protocol for data and computer.
+
+Again, they focus on the data center here, right?
+
+Nothing to do with other stuff, nothing to do with the web.
+
+Data center computing.
+
+Dhcp is wrong.
+
+They want a low level protocol, a transport protocol that fixes these problems, which they articulated
+
+very well in this.
+
+In my opinion in this paper over this way, this paper doesn't have details about humor.
+
+If you want the actual details of the humor, that's there's like a lot of more detailed, uh, paper
+
+that I'm going to reference as well that reads like the actual in the weed if you want to go that far.
+
+Every aspect of TCP design is wrong.
+
+There is no part worth keeping.
+
+Again, wrong in for the data center.
+
+There is no part worth keeping.
+
+If we want to eliminate the data center tax, we want to find a way to move most data traffic to a radically
+
+different protocol.
+
+Homo offers an alternative that appears to solve all of TCP problems.
+
+The best way to bring humor into widespread usage is integrated with RPC frameworks, with RPC frameworks
+
+that underlie most large scale center applications, like, yeah, in microservices.
+
+Basically, most of this stuff, uh, uses gRPC.
+
+Any communication between services are actually used, maybe gRPC.
+
+That's pretty much it.
+
+That's the like the de facto right isn't it?
+
+So yeah, this was the we need a replacement for TCP in the data center.
+
+Right.
+
+Written by, uh, Professor John Ousterhout, Stanford University.
+
+Again, paper is still currently under submission, but didn't didn't prevent us from actually reviewing
+
+it and reading it.
+
+I think it's a good protocol.
+
+I think it's a good idea, uh, for the data center that is, uh, does it does it fix all our TCP problems?
+
+No, I think TCP is still relevant.
+
+I think we still need the TCP protocol.
+
+Yeah.
+
+Uh.
+
+But it's not.
+
+It's not.
+
+It's not applicable for everything.
+
+It's applicable for certain use cases, especially if you have this request response and responses.
+
+And your responses don't have the concept of streaming.
+
+Right.
+
+So in the web, I don't believe this is good for us.
+
+Yeah, Http is a request response system, but.
+
+Uh.
+
+The response?
+
+I cannot think of waiting for the whole response to arrive in order to just deliver it, right.
+
+I want to see the HTML headers.
+
+I want to see the body.
+
+I want to see the skeleton comes in right as content comes in.
+
+Let me let me this idea of streaming the HTML page, whatever you see is what you get is important.
+
+We need to see stuff, right?
+
+Unless you just want to click and then just have a loading screen and then poof, everything appears.
+
+You can do that, but I don't know if that will fly in the web.
+
+Right.
+
+And that just dead on arrival.
+
+When when you like watch a YouTube video or stuff like that.
+
+This is not suitable for streaming videos, right?
+
+Because, uh, the main disadvantage is we have to have a message which we don't have this concept in
+
+TCP, TCP is just whatever is in bytes.
+
+It's bytes streaming data.
+
+It's just like a hose come fills with data.
+
+And that is a disadvantage or advantages for this streaming concept.
+
+So really depends on you what you want.
+
+Uh what's your use cases.
+
+Uh, I enjoyed, uh, going through this.
+
+I think it's a, uh, it's a good paper.
+
+Guys, what do you think about this paper?
+
+What do you think about this whole protocol?
+
+Do you think we need it?
+
+Do you think we don't?
+
+In the data center again?
+
+In the data center outside?
+
+They don't address anything outside at all.
+
+But let me know.
+
+What do you think?
+
+Uh, I'm gonna see you in the next one.
+
+You guys stay awesome.
+
+Goodbye.
